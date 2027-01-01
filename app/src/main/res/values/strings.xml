@@ -1,0 +1,52 @@
+<resources>
+    <string name="app_name">StandBy</string>
+    <string name="start">Afficher maintenant</string>
+    <string name="intro">Pose le téléphone à l’horizontale sur son chargeur, écran verrouillé : StandBy s’affiche tout seul.</string>
+
+    <string name="auto_start">Affichage automatique</string>
+    <string name="auto_start_hint">En charge, à l’horizontale et verrouillé</string>
+    <string name="overlay">Afficher par-dessus les autres applis</string>
+    <string name="overlay_hint">Indispensable à l’affichage automatique</string>
+    <string name="battery_unrestricted">Batterie sans restriction</string>
+    <string name="battery_unrestricted_hint">Évite que One UI mette StandBy en veille</string>
+
+    <string name="section_look">Apparence</string>
+    <string name="night">Mode nuit rouge</string>
+    <string name="night_auto">Auto</string>
+    <string name="night_always">Toujours</string>
+    <string name="night_never">Jamais</string>
+    <string name="accent">Couleur</string>
+
+    <string name="section_content">Contenu</string>
+    <string name="photos">Photos</string>
+    <string name="photos_none">Aucune photo choisie</string>
+    <plurals name="photos_count">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <string name="calendar">Agenda</string>
+    <string name="calendar_hint">Affiche les prochains événements</string>
+    <string name="notices">Notifications et musique</string>
+    <string name="notices_hint">Le contenu reste masqué tant que le téléphone est verrouillé</string>
+    <string name="granted">Autorisé</string>
+
+    <string name="watcher_channel">Détection du chargeur</string>
+    <string name="watcher_title">StandBy est prêt</string>
+
+    <string name="widget_alarm_none">Aucune alarme</string>
+    <string name="widget_battery">Batterie</string>
+    <string name="widget_battery_charging">En charge</string>
+    <string name="widget_agenda_none">Rien de prévu</string>
+    <string name="widget_all_day">Toute la journée</string>
+    <string name="widget_media_none">Aucune lecture en cours</string>
+    <string name="photos_empty">Choisis des photos dans l’appli StandBy</string>
+    <string name="previous">Précédent</string>
+    <string name="play">Lecture</string>
+    <string name="pause">Pause</string>
+    <string name="next">Suivant</string>
+
+    <string name="city_new_york">New York</string>
+    <string name="city_london">Londres</string>
+    <string name="city_tokyo">Tokyo</string>
+    <string name="city_sydney">Sydney</string>
+</resources>

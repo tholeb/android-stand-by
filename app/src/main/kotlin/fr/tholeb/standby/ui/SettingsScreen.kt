@@ -1,0 +1,179 @@
+package fr.tholeb.standby.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import fr.tholeb.standby.R
+import fr.tholeb.standby.core.NightMode
+import fr.tholeb.standby.data.Accent
+import fr.tholeb.standby.data.Settings
+
+/** What the user may grant, each for one feature. */
+enum class Access(val title: Int, val hint: Int) {
+    Overlay(R.string.overlay, R.string.overlay_hint),
+    Battery(R.string.battery_unrestricted, R.string.battery_unrestricted_hint),
+    Calendar(R.string.calendar, R.string.calendar_hint),
+    Notices(R.string.notices, R.string.notices_hint),
+}
+
+class SettingsActions(
+    val start: () -> Unit = {},
+    val change: (Settings.() -> Settings) -> Unit = {},
+    val ask: (Access) -> Unit = {},
+    val pickPhotos: () -> Unit = {},
+)
+
+@Composable
+fun SettingsScreen(settings: Settings, granted: Set<Access>, actions: SettingsActions) {
+    val context = LocalContext.current
+    val colors = if (isSystemInDarkTheme()) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    MaterialTheme(colors) {
+        Surface(Modifier.fillMaxSize(), color = colors.surfaceContainer) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()).safeDrawingPadding().padding(16.dp),
+                Arrangement.spacedBy(12.dp),
+            ) {
+                Text(stringResource(R.string.app_name), Modifier.padding(start = 12.dp, top = 56.dp), style = MaterialTheme.typography.displaySmall)
+                Text(stringResource(R.string.intro), Modifier.padding(horizontal = 12.dp), color = colors.onSurfaceVariant)
+                Button(actions.start, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.start)) }
+                Group {
+                    AutoStartRow(settings.autoStart) { actions.change { copy(autoStart = it) } }
+                    AccessRow(Access.Overlay, granted, actions)
+                    AccessRow(Access.Battery, granted, actions)
+                }
+                Section(R.string.section_look)
+                Group {
+                    NightRow(settings.night) { actions.change { copy(night = it) } }
+                    AccentRow(settings.accent) { actions.change { copy(accent = it) } }
+                }
+                Section(R.string.section_content)
+                Group {
+                    val count = settings.photos.size
+                    val photos = if (count == 0) stringResource(R.string.photos_none) else pluralStringResource(R.plurals.photos_count, count, count)
+                    SettingRow(stringResource(R.string.photos), photos, Modifier.clickable(onClick = actions.pickPhotos))
+                    AccessRow(Access.Calendar, granted, actions)
+                    AccessRow(Access.Notices, granted, actions)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Section(title: Int) =
+    Text(stringResource(title), Modifier.padding(start = 12.dp, top = 8.dp), style = MaterialTheme.typography.titleSmall)
+
+@Composable
+private fun Group(content: @Composable ColumnScope.() -> Unit) =
+    Surface(shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.surfaceBright) { Column(content = content) }
+
+@Composable
+private fun SettingRow(title: String, hint: String, modifier: Modifier = Modifier, trailing: @Composable () -> Unit = {}) {
+    Row(
+        modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
+        Arrangement.spacedBy(12.dp),
+        Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        trailing()
+    }
+}
+
+@Composable
+private fun AutoStartRow(on: Boolean, onChange: (Boolean) -> Unit) = SettingRow(
+    stringResource(R.string.auto_start),
+    stringResource(R.string.auto_start_hint),
+    Modifier.toggleable(on, role = Role.Switch, onValueChange = onChange),
+) { Switch(on, onCheckedChange = null) }
+
+@Composable
+private fun AccessRow(access: Access, granted: Set<Access>, actions: SettingsActions) {
+    val ok = access in granted
+    SettingRow(
+        stringResource(access.title),
+        stringResource(if (ok) R.string.granted else access.hint),
+        Modifier.clickable(enabled = !ok) { actions.ask(access) },
+    ) { if (ok) Text("✓", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleLarge) }
+}
+
+@Composable
+private fun NightRow(selected: NightMode, onSelect: (NightMode) -> Unit) {
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), Arrangement.spacedBy(10.dp)) {
+        Text(stringResource(R.string.night), style = MaterialTheme.typography.bodyLarge)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            NightMode.entries.forEachIndexed { i, mode ->
+                SegmentedButton(mode == selected, { onSelect(mode) }, SegmentedButtonDefaults.itemShape(i, NightMode.entries.size)) {
+                    Text(stringResource(mode.label))
+                }
+            }
+        }
+    }
+}
+
+private val NightMode.label
+    get() = when (this) {
+        NightMode.Auto -> R.string.night_auto
+        NightMode.Always -> R.string.night_always
+        NightMode.Never -> R.string.night_never
+    }
+
+@Composable
+private fun AccentRow(selected: Accent, onSelect: (Accent) -> Unit) {
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), Arrangement.spacedBy(10.dp)) {
+        Text(stringResource(R.string.accent), style = MaterialTheme.typography.bodyLarge)
+        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+            Accent.entries.forEach { accent ->
+                val ring = if (accent == selected) MaterialTheme.colorScheme.primary else Color.Transparent
+                Box(
+                    Modifier.size(48.dp).clip(CircleShape)
+                        .selectable(accent == selected, role = Role.RadioButton) { onSelect(accent) }
+                        .semantics { contentDescription = accent.name }
+                        .border(3.dp, ring, CircleShape).padding(7.dp).background(accent.color, CircleShape),
+                )
+            }
+        }
+    }
+}
