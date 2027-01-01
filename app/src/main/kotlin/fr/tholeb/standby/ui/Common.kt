@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -84,7 +85,5 @@ class TimeFormat(private val locale: Locale, is24Hour: Boolean) {
 
 @Composable
 @ReadOnlyComposable
-fun timeFormat(): TimeFormat {
-    val context = LocalContext.current
-    return TimeFormat(context.resources.configuration.locales[0], DateFormat.is24HourFormat(context))
-}
+fun timeFormat() =
+    TimeFormat(LocalConfiguration.current.locales[0], DateFormat.is24HourFormat(LocalContext.current))

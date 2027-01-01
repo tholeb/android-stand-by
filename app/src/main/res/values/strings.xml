@@ -33,7 +33,6 @@
     <string name="watcher_channel">Détection du chargeur</string>
     <string name="watcher_title">StandBy est prêt</string>
 
-    <string name="widget_alarm">Prochaine alarme</string>
     <string name="widget_alarm_none">Aucune alarme</string>
     <string name="widget_battery">Batterie</string>
     <string name="widget_battery_charging">En charge</string>
