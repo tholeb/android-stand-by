@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "StandBy"
-include(":core")
+include(":core", ":app")

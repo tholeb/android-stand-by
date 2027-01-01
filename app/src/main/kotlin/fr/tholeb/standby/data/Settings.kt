@@ -1,0 +1,65 @@
+package fr.tholeb.standby.data
+
+import android.content.Context
+import androidx.core.content.edit
+import fr.tholeb.standby.core.NightMode
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+enum class Page { Widgets, Photos, Clocks }
+enum class ClockStyle { Digital, Analog, Solar, Float, World }
+enum class LeftWidget { Clock, Alarm, Battery }
+enum class RightWidget { Month, Agenda, Media }
+enum class Accent(val argb: Long) {
+    Orange(0xFFFF9F0A), Rose(0xFFFF6482), Mint(0xFF66E0C2), Blue(0xFF64B5FF), Violet(0xFFB59BFF), White(0xFFF5F5F7),
+}
+
+data class Settings(
+    val autoStart: Boolean = false,
+    val night: NightMode = NightMode.Auto,
+    val accent: Accent = Accent.Orange,
+    val page: Page = Page.Widgets,
+    val clock: ClockStyle = ClockStyle.Digital,
+    val left: LeftWidget = LeftWidget.Clock,
+    val right: RightWidget = RightWidget.Month,
+    val photos: List<String> = emptyList(),
+)
+
+/** The only reader and writer of the preferences file. */
+class SettingsStore(context: Context) {
+    private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    private val _state = MutableStateFlow(load())
+    val state = _state.asStateFlow()
+
+    fun update(change: (Settings) -> Settings) {
+        val new = change(_state.value)
+        if (new == _state.value) return
+        _state.value = new
+        prefs.edit {
+            putBoolean("autoStart", new.autoStart)
+            listOf(new.night, new.accent, new.page, new.clock, new.left, new.right).forEach {
+                putString(it.declaringJavaClass.simpleName, it.name)
+            }
+            putString("photos", new.photos.joinToString("\n"))
+        }
+    }
+
+    private fun load(): Settings {
+        val default = Settings()
+        return Settings(
+            autoStart = prefs.getBoolean("autoStart", default.autoStart),
+            night = stored(default.night),
+            accent = stored(default.accent),
+            page = stored(default.page),
+            clock = stored(default.clock),
+            left = stored(default.left),
+            right = stored(default.right),
+            photos = prefs.getString("photos", "").orEmpty().lines().filter(String::isNotEmpty),
+        )
+    }
+
+    private inline fun <reified E : Enum<E>> stored(default: E): E {
+        val name = prefs.getString(E::class.java.simpleName, null)
+        return enumValues<E>().find { it.name == name } ?: default
+    }
+}

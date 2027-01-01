@@ -1,0 +1,183 @@
+package fr.tholeb.standby.ui
+
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.VerticalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import fr.tholeb.standby.IncomingNotice
+import fr.tholeb.standby.R
+import fr.tholeb.standby.core.nightMatrix
+import fr.tholeb.standby.data.Accent
+import fr.tholeb.standby.data.AgendaEvent
+import fr.tholeb.standby.data.Battery
+import fr.tholeb.standby.data.ClockStyle
+import fr.tholeb.standby.data.NowPlaying
+import fr.tholeb.standby.data.Page
+import fr.tholeb.standby.data.Settings
+import java.time.ZonedDateTime
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
+
+/** Everything StandBy draws. */
+data class StandbyUi(
+    val now: ZonedDateTime,
+    val settings: Settings,
+    val night: Boolean = false,
+    val battery: Battery = Battery(0, charging = false),
+    val alarm: ZonedDateTime? = null,
+    val agenda: List<AgendaEvent> = emptyList(),
+    val media: NowPlaying? = null,
+    val photo: ImageBitmap? = null,
+    val incoming: IncomingNotice? = null,
+)
+
+class StandbyActions(
+    val change: (Settings.() -> Settings) -> Unit = {},
+    val canReveal: (IncomingNotice) -> Boolean = { true },
+    val dismissNotice: () -> Unit = {},
+)
+
+@Composable
+fun StandbyScreen(ui: StandbyUi, actions: StandbyActions) {
+    val red by animateFloatAsState(if (ui.night) 1f else 0f, tween(1_500), label = "night")
+    Box(Modifier.fillMaxSize().nightTint { red }.background(Color.Black)) {
+        val pager = rememberEnumPagerState(Page.entries, ui.settings.page) { actions.change { copy(page = it) } }
+        HorizontalPager(pager, Modifier.fillMaxSize()) { index ->
+            when (Page.entries[index]) {
+                Page.Widgets -> WidgetsPage(ui, actions)
+                Page.Photos -> PhotosPage(ui)
+                Page.Clocks -> ClocksPage(ui, actions)
+            }
+        }
+        ui.incoming?.let { NoticeOverlay(it, actions) }
+    }
+}
+
+/** Draws the content through [nightMatrix], so that photos and icons turn red too. */
+private fun Modifier.nightTint(amount: () -> Float) = drawWithContent {
+    if (amount() == 0f) return@drawWithContent drawContent()
+    val paint = Paint().apply { colorFilter = ColorFilter.colorMatrix(ColorMatrix(nightMatrix(amount()))) }
+    drawIntoCanvas {
+        it.saveLayer(Rect(Offset.Zero, size), paint)
+        drawContent()
+        it.restore()
+    }
+}
+
+/** A pager over [entries] that reports the page the user settles on, but not the one it starts with. */
+@Composable
+private fun <E> rememberEnumPagerState(entries: List<E>, selected: E, onSelect: (E) -> Unit): PagerState {
+    val state = rememberPagerState(entries.indexOf(selected)) { entries.size }
+    val select by rememberUpdatedState(onSelect)
+    LaunchedEffect(state) { snapshotFlow { state.settledPage }.drop(1).collect { select(entries[it]) } }
+    return state
+}
+
+@Composable
+fun <E> VerticalEnumPager(entries: List<E>, selected: E, onSelect: (E) -> Unit, content: @Composable (E) -> Unit) {
+    VerticalPager(rememberEnumPagerState(entries, selected, onSelect), Modifier.fillMaxSize()) { content(entries[it]) }
+}
+
+/** Swipe up or down for another style, long press for another colour. */
+@Composable
+private fun ClocksPage(ui: StandbyUi, actions: StandbyActions) {
+    val nextAccent = Modifier.pointerInput(Unit) {
+        detectTapGestures(onLongPress = {
+            actions.change { copy(accent = Accent.entries[(accent.ordinal + 1) % Accent.entries.size]) }
+        })
+    }
+    Box(Modifier.fillMaxSize().then(nextAccent)) {
+        VerticalEnumPager(ClockStyle.entries, ui.settings.clock, { actions.change { copy(clock = it) } }) { style ->
+            Clock(style, ui.now, ui.settings.accent.color)
+        }
+    }
+}
+
+@Composable
+private fun PhotosPage(ui: StandbyUi) {
+    BoxWithConstraints(Modifier.fillMaxSize(), Alignment.Center) {
+        if (ui.photo == null) {
+            Label(stringResource(R.string.photos_empty), maxHeight * .06f, color = Dim)
+            return@BoxWithConstraints
+        }
+        Crossfade(ui.photo, animationSpec = tween(1_500), label = "photo") {
+            Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        }
+        val format = timeFormat()
+        val unit = maxHeight / 100
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(.6f to Color.Transparent, 1f to Color.Black.copy(alpha = .6f))))
+        Column(Modifier.align(Alignment.BottomStart).burnInShift(ui.now).padding(32.dp)) {
+            Label(format.date(ui.now, "EEEEdMMMM"), unit * 6)
+            Label(format.time(ui.now), unit * 20, weight = FontWeight.Black)
+        }
+    }
+}
+
+/** Full-screen notification: who it is from, then what it says once tapped. Goes away by itself. */
+@Composable
+private fun NoticeOverlay(incoming: IncomingNotice, actions: StandbyActions) {
+    var revealed by remember(incoming) { mutableStateOf(false) }
+    LaunchedEffect(incoming, revealed) {
+        delay(if (revealed) 15.seconds else 8.seconds)
+        actions.dismissNotice()
+    }
+    BoxWithConstraints(
+        Modifier.fillMaxSize().background(Color.Black)
+            .clickable(remember { MutableInteractionSource() }, indication = null) {
+                if (!revealed && actions.canReveal(incoming)) revealed = true else actions.dismissNotice()
+            },
+        Alignment.Center,
+    ) {
+        val unit = maxHeight / 100
+        Column(Modifier.padding(horizontal = 64.dp), Arrangement.spacedBy(unit * 3), Alignment.CenterHorizontally) {
+            incoming.icon?.let { Image(it, null, Modifier.size(unit * if (revealed) 18 else 34)) }
+            if (revealed) {
+                Label(incoming.notice.title, unit * 11, weight = FontWeight.Black, align = TextAlign.Center)
+                Label(incoming.notice.text, unit * 8, align = TextAlign.Center, lines = 3)
+            }
+            Label(incoming.notice.app, unit * if (revealed) 6 else 11, color = if (revealed) Dim else Color.White)
+        }
+    }
+}

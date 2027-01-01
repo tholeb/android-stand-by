@@ -1,0 +1,44 @@
+package fr.tholeb.standby
+
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.applyCanvas
+import fr.tholeb.standby.core.Notice
+import fr.tholeb.standby.data.AgendaEvent
+import fr.tholeb.standby.data.Battery
+import fr.tholeb.standby.data.NowPlaying
+import fr.tholeb.standby.data.Settings
+import fr.tholeb.standby.ui.StandbyUi
+import java.time.ZoneId
+import java.time.ZonedDateTime
+
+private val now = ZonedDateTime.of(2027, 1, 1, 10, 9, 36, 0, ZoneId.of("Europe/Paris"))
+
+private fun gradient(width: Int, height: Int, vararg colors: Int): ImageBitmap = createBitmap(width, height).applyCanvas {
+    val shader = LinearGradient(0f, 0f, width * .3f, height.toFloat(), colors, null, Shader.TileMode.CLAMP)
+    drawPaint(Paint().apply { this.shader = shader })
+}.asImageBitmap()
+
+private val sunset = intArrayOf(0xFF1B2A6B.toInt(), 0xFFB5446E.toInt(), 0xFFFFB25B.toInt())
+
+fun sampleUi(settings: Settings = Settings()) = StandbyUi(
+    now = now,
+    settings = settings,
+    battery = Battery(72, charging = true),
+    alarm = now.plusDays(1).withHour(7).withMinute(30),
+    agenda = listOf(
+        AgendaEvent("Déjeuner en famille", now.withHour(12).withMinute(30), allDay = false, argb = 0xFF64B5FF.toInt()),
+        AgendaEvent("Dentiste", now.plusDays(1).withHour(9).withMinute(0), allDay = false, argb = 0xFFFF6482.toInt()),
+    ),
+    media = NowPlaying("Clair de lune", "Claude Debussy", playing = true, art = gradient(300, 300, *sunset)) {},
+    photo = gradient(1600, 740, *sunset),
+)
+
+fun sampleNotice() = IncomingNotice(
+    Notice("k", "Messages", "Léa", "On se retrouve à 18 h ?", public = false),
+    icon = gradient(128, 128, 0xFF34C759.toInt(), 0xFF1E8E3E.toInt()),
+)
