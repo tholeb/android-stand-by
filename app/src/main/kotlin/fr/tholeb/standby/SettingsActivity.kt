@@ -38,14 +38,18 @@ class SettingsActivity : ComponentActivity() {
     private val askPermission = registerForActivityResult(RequestPermission()) { access = granted() }
     private val pickPhotos = registerForActivityResult(PickMultipleVisualMedia(MAX_PHOTOS), ::keepPhotos)
 
+    private val homeWidget by lazy { HomeWidgetPicker(this) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        homeWidget // registers for its result before the activity starts
         val actions = SettingsActions(
             start = { startActivity(StandbyActivity.manual(this)) },
             change = ::change,
             ask = ::ask,
             pickPhotos = { pickPhotos.launch(PickVisualMediaRequest(ImageOnly)) },
+            chooseHome = { homeWidget.choose() },
         )
         setContent {
             val settings by app.settings.state.collectAsStateWithLifecycle()
@@ -58,6 +62,13 @@ class SettingsActivity : ComponentActivity() {
         super.onResume()
         access = granted()
         WatcherService.sync(this)
+    }
+
+    @Deprecated("AppWidgetHost reports its configuration only this way")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        homeWidget.onConfigured(requestCode, resultCode)
     }
 
     private fun change(change: Settings.() -> Settings) {

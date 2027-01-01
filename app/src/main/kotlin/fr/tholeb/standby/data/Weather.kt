@@ -34,7 +34,7 @@ fun Context.forecast(): Flow<List<HourForecast>> = flow {
     while (true) {
         val fresh = if (hasWeatherAccess()) location()?.let { download(forecastUrl(it.latitude, it.longitude)) } else null
         if (fresh != null) emit(fresh)
-        delay(if (fresh != null) 30.minutes else 2.minutes)
+        delay(if (fresh != null) 30.minutes else 5.minutes)
     }
 }.flowOn(Dispatchers.IO)
 

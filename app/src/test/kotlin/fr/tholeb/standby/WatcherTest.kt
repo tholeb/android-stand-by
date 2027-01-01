@@ -1,7 +1,9 @@
 package fr.tholeb.standby
 
+import android.app.AlarmManager
 import android.app.KeyguardManager
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Intent
 import android.hardware.Sensor
 import android.hardware.SensorManager
@@ -11,6 +13,7 @@ import android.os.PowerManager
 import fr.tholeb.standby.core.Phase
 import fr.tholeb.standby.watch.WatcherService
 import java.time.Duration
+import java.time.Instant
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -180,6 +183,18 @@ class WatcherTest {
         screen(on = true, locked = true)
         activity.pause().stop().destroy()
         assertEquals(Phase.Dismissed, app.session.value.phase)
+    }
+
+    @Test fun `a ringing alarm covers it without closing it`() {
+        val activity = openAutomatically()
+        val alarms = app.getSystemService(AlarmManager::class.java)
+        val tap = PendingIntent.getActivity(app, 0, Intent(), PendingIntent.FLAG_IMMUTABLE)
+        alarms.setAlarmClock(AlarmManager.AlarmClockInfo(Instant.now().toEpochMilli() - 1_000, tap), tap)
+        app.sendBroadcast(Intent(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED))
+        screen(on = true, locked = true)
+        activity.pause().stop()
+        assertFalse(activity.get().isFinishing)
+        assertEquals(Phase.Shown, app.session.value.phase)
     }
 
     @Test fun `opened by hand, it does not need a charger`() {

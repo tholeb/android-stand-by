@@ -6,7 +6,7 @@ import fr.tholeb.standby.core.NightMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-enum class Page { Widgets, Weather, Photos, Clocks }
+enum class Page { Widgets, Weather, Photos, Clocks, Home }
 enum class ClockStyle { Digital, Analog, Solar, Float, World }
 enum class LeftWidget { Clock, Alarm, Battery }
 enum class RightWidget { Month, Agenda, Media }
@@ -23,6 +23,8 @@ data class Settings(
     val left: LeftWidget = LeftWidget.Clock,
     val right: RightWidget = RightWidget.Month,
     val photos: List<String> = emptyList(),
+    /** The hosted Google Home widget, or null. */
+    val homeWidget: Int? = null,
 ) {
     /** The next slide of the tour: every pair of widgets, then each page that is not in [empty]. */
     fun nextSlide(empty: Set<Page>): Settings {
@@ -50,6 +52,7 @@ class SettingsStore(context: Context) {
             listOf(new.night, new.accent, new.page, new.clock, new.left, new.right).forEach {
                 putString(it.declaringJavaClass.simpleName, it.name)
             }
+            if (new.homeWidget == null) remove("homeWidget") else putInt("homeWidget", new.homeWidget)
             putString("photos", new.photos.joinToString("\n"))
         }
     }
@@ -65,6 +68,7 @@ class SettingsStore(context: Context) {
             left = stored(default.left),
             right = stored(default.right),
             photos = prefs.getString("photos", "").orEmpty().lines().filter(String::isNotEmpty),
+            homeWidget = prefs.getInt("homeWidget", 0).takeIf { it != 0 },
         )
     }
 

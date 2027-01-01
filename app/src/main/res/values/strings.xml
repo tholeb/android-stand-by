@@ -24,6 +24,10 @@
         <item quantity="one">%d photo</item>
         <item quantity="other">%d photos</item>
     </plurals>
+    <string name="home">Google Home</string>
+    <string name="home_hint">Une page pour ta maison, après l’alarme du matin</string>
+    <string name="home_added">Affiché pendant 2 h après l’alarme du matin</string>
+    <string name="home_remove">Ne pas afficher</string>
     <string name="weather">Météo</string>
     <string name="weather_hint">Envoie ta position approximative à Open-Meteo.com</string>
     <string name="calendar">Agenda</string>

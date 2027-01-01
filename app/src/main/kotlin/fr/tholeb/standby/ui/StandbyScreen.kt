@@ -24,6 +24,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -77,6 +78,8 @@ data class StandbyUi(
     val agenda: List<AgendaEvent> = emptyList(),
     val media: NowPlaying? = null,
     val photo: ImageBitmap? = null,
+    /** The Google Home page, only while it has a reason to be there. */
+    val home: (@Composable () -> Unit)? = null,
     val incoming: IncomingNotice? = null,
 )
 
@@ -105,12 +108,19 @@ fun StandbyScreen(ui: StandbyUi, actions: StandbyActions) {
         }
     }
     Box(Modifier.fillMaxSize().onTouch { touches++ }.nightTint { red }.background(Color.Black)) {
-        val pager = rememberEnumPagerState(Page.entries, ui.settings.page) { actions.change { copy(page = it) } }
+        val pages = if (ui.home == null) Page.entries - Page.Home else Page.entries
+        LaunchedEffect(pages) { if (Page.Home in pages) actions.change { copy(page = Page.Home) } }
+        // Keyed, because a pager cannot lose the page it is on.
+        val pager = key(pages) {
+            val page = ui.settings.page.takeIf { it in pages } ?: pages.first()
+            rememberEnumPagerState(pages, page) { actions.change { copy(page = it) } }
+        }
         HorizontalPager(pager, Modifier.fillMaxSize()) { index ->
-            when (Page.entries[index]) {
+            when (pages[index]) {
                 Page.Widgets -> WidgetsPage(ui, actions)
                 Page.Weather -> WeatherPage(ui.now, ui.forecast)
                 Page.Photos -> PhotosPage(ui)
+                Page.Home -> ui.home?.invoke()
                 Page.Clocks -> ClocksPage(ui, actions)
             }
         }
@@ -121,6 +131,7 @@ fun StandbyScreen(ui: StandbyUi, actions: StandbyActions) {
 private fun StandbyUi.emptyPages() = buildSet {
     if (forecast.from(now.toInstant()).isEmpty()) add(Page.Weather)
     if (photo == null) add(Page.Photos)
+    if (home == null) add(Page.Home)
 }
 
 /** Sees every touch without taking it from the content. */

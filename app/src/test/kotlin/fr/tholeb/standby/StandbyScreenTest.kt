@@ -1,5 +1,7 @@
 package fr.tholeb.standby
 
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -96,6 +98,26 @@ class StandbyScreenTest {
         assertFalse(dimmed)
         wait(11)
         assertTrue(dimmed)
+    }
+
+    private val home = @Composable { BasicText("Lumières") }
+
+    @Test fun `the home page opens by itself when the morning comes, and leaves with it`() {
+        show(sampleUi(Settings(page = Page.Clocks)))
+        ui = ui.copy(home = home)
+        wait(2)
+        compose.onNodeWithText("Lumières").assertIsDisplayed()
+        ui = ui.copy(home = null)
+        wait(2)
+        compose.onNodeWithText("Lumières").assertDoesNotExist()
+        compose.onNodeWithText("Janvier").assertIsDisplayed()
+    }
+
+    @Test fun `outside the morning there is no home page to swipe to`() {
+        show(sampleUi(Settings(page = Page.Clocks)))
+        compose.onRoot().performTouchInput { swipeLeft() }
+        wait(2)
+        assertEquals(Page.Clocks, ui.settings.page)
     }
 
     @Test fun `the digital clock shows the whole time`() {

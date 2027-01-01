@@ -62,6 +62,7 @@ class SettingsActions(
     val change: (Settings.() -> Settings) -> Unit = {},
     val ask: (Access) -> Unit = {},
     val pickPhotos: () -> Unit = {},
+    val chooseHome: () -> Unit = {},
 )
 
 @Composable
@@ -92,6 +93,8 @@ fun SettingsScreen(settings: Settings, granted: Set<Access>, actions: SettingsAc
                     val count = settings.photos.size
                     val photos = if (count == 0) stringResource(R.string.photos_none) else pluralStringResource(R.plurals.photos_count, count, count)
                     SettingRow(stringResource(R.string.photos), photos, Modifier.clickable(onClick = actions.pickPhotos))
+                    val home = stringResource(if (settings.homeWidget == null) R.string.home_hint else R.string.home_added)
+                    SettingRow(stringResource(R.string.home), home, Modifier.clickable(onClick = actions.chooseHome))
                     AccessRow(Access.Weather, granted, actions)
                     AccessRow(Access.Calendar, granted, actions)
                     AccessRow(Access.Notices, granted, actions)

@@ -34,6 +34,7 @@ class DataTest {
         val custom = Settings(
             true, NightMode.Always, Accent.Mint, Page.Clocks, ClockStyle.World, LeftWidget.Battery, RightWidget.Media,
             listOf("content://a", "content://b"),
+            homeWidget = 42,
         )
         SettingsStore(context).update { custom }
         assertEquals(custom, SettingsStore(context).state.value)
@@ -50,7 +51,7 @@ class DataTest {
 
     @Test fun `the tour shows every widget, then every page, and starts over`() {
         val clocks = Settings(page = Page.Clocks, clock = ClockStyle.Float)
-        val slides = tour(clocks, 6)
+        val slides = tour(clocks, 6, empty = setOf(Page.Home))
         assertEquals(
             listOf(Page.Clocks, Page.Widgets, Page.Widgets, Page.Widgets, Page.Weather, Page.Photos, Page.Clocks),
             slides.map { it.page },
@@ -61,7 +62,7 @@ class DataTest {
 
     @Test fun `the tour skips pages with nothing to show`() {
         val last = Settings(left = LeftWidget.Battery, right = RightWidget.Month)
-        assertEquals(Page.Clocks, last.nextSlide(setOf(Page.Weather, Page.Photos)).page)
+        assertEquals(Page.Clocks, last.nextSlide(setOf(Page.Weather, Page.Photos, Page.Home)).page)
     }
 
     @Test fun `reads an Open-Meteo answer and ignores the hours without data`() {

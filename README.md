@@ -19,6 +19,8 @@ il devient horloge, cadre photo ou tableau de bord. Pensé pour le Galaxy S26 (O
 - **Tout défile seul** toutes les 30 secondes : widgets, météo, photos, horloge. Toucher l'écran met en pause une minute.
 - **La luminosité tombe au minimum** au bout de 10 secondes. Toucher l'écran la rétablit un instant, sauf en mode nuit.
 - **Glisser à gauche ou à droite** : widgets, météo, photos, horloges.
+- **Google Home** : choisis un widget Google Home dans les réglages. Sa page s'ouvre d'elle-même après l'alarme du matin
+  (entre 4 h et midi), qu'elle soit répétée ou arrêtée, et disparaît deux heures plus tard.
 - **Glisser en haut ou en bas** : changer de widget (chaque pile est indépendante) ou de style d'horloge.
 - **Appui long sur une horloge** : changer de couleur.
 - **Notification** : toucher une fois pour lire, une deuxième fois pour fermer. Téléphone verrouillé, seul le nom de l'appli s'affiche.

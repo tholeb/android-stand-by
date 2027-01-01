@@ -25,6 +25,7 @@ import fr.tholeb.standby.core.NightMode
 import fr.tholeb.standby.core.Phase
 import fr.tholeb.standby.core.SessionEvent
 import fr.tholeb.standby.core.canReveal
+import fr.tholeb.standby.core.isAfterMorningAlarm
 import fr.tholeb.standby.core.isNight
 import fr.tholeb.standby.data.Battery
 import fr.tholeb.standby.data.agenda
@@ -38,6 +39,8 @@ import fr.tholeb.standby.data.nowPlaying
 import fr.tholeb.standby.ui.StandbyActions
 import fr.tholeb.standby.ui.StandbyScreen
 import fr.tholeb.standby.ui.StandbyUi
+import java.time.Duration
+import java.time.Instant
 import java.time.ZonedDateTime
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
@@ -74,10 +77,20 @@ class StandbyActivity : ComponentActivity() {
         setIntent(intent)
     }
 
-    /** Covered while the screen is on means the user left; with the screen off it waits to be woken. */
+    override fun onStart() {
+        super.onStart()
+        app.widgetHost.startListening()
+    }
+
+    /**
+     * Covered while the screen is on means the user left, unless an alarm is ringing: then it stays underneath.
+     * With the screen off it waits to be woken.
+     */
     override fun onStop() {
         super.onStop()
-        if (getSystemService(PowerManager::class.java).isInteractive) finish()
+        app.widgetHost.stopListening()
+        val alarmRinging = app.lastAlarm()?.let { Duration.between(it, Instant.now()) < Duration.ofMinutes(1) } == true
+        if (getSystemService(PowerManager::class.java).isInteractive && !alarmRinging) finish()
     }
 
     override fun onDestroy() {
@@ -107,12 +120,14 @@ class StandbyActivity : ComponentActivity() {
         val media by live(null) { nowPlaying() }
         val night by live(settings.night == NightMode.Always, settings.night) { night(settings.night) }
         val photo by photo(settings.photos, settings.page == Page.Photos)
+        val widget = remember(settings.homeWidget) { settings.homeWidget?.let(::homePage) }
+        val home = widget.takeIf { isAfterMorningAlarm(app.lastAlarm(), now) }
         LaunchedEffect(night, dimmed) {
             window.attributes = window.attributes.apply {
                 screenBrightness = if (night || dimmed) LOWEST_BRIGHTNESS else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
             }
         }
-        return StandbyUi(now, settings, night, forecast, battery, alarm, agenda, media, photo, incoming)
+        return StandbyUi(now, settings, night, forecast, battery, alarm, agenda, media, photo, home, incoming)
     }
 
     @Composable
