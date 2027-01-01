@@ -27,6 +27,7 @@ import fr.tholeb.standby.core.SessionEvent
 import fr.tholeb.standby.core.canReveal
 import fr.tholeb.standby.core.isAfterMorningAlarm
 import fr.tholeb.standby.core.isNight
+import fr.tholeb.standby.data.Accent
 import fr.tholeb.standby.data.Battery
 import fr.tholeb.standby.data.agenda
 import fr.tholeb.standby.data.ambientLux
@@ -39,6 +40,8 @@ import fr.tholeb.standby.data.nowPlaying
 import fr.tholeb.standby.ui.StandbyActions
 import fr.tholeb.standby.ui.StandbyScreen
 import fr.tholeb.standby.ui.StandbyUi
+import fr.tholeb.standby.ui.randomAccent
+import fr.tholeb.standby.ui.withCustom
 import java.time.Duration
 import java.time.Instant
 import java.time.ZonedDateTime
@@ -55,6 +58,9 @@ class StandbyActivity : ComponentActivity() {
     private val automatic get() = intent.getBooleanExtra(AUTOMATIC, false)
 
     private var dimmed by mutableStateOf(false)
+
+    /** What [Accent.EachStart] shows until the next start. */
+    private var drawn by mutableStateOf(randomAccent())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -79,6 +85,7 @@ class StandbyActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        drawn = randomAccent()
         app.widgetHost.startListening()
     }
 
@@ -127,7 +134,8 @@ class StandbyActivity : ComponentActivity() {
                 screenBrightness = if (night || dimmed) LOWEST_BRIGHTNESS else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
             }
         }
-        return StandbyUi(now, settings, night, forecast, battery, alarm, agenda, media, photo, home, incoming)
+        val shown = if (settings.accent == Accent.EachStart) settings.withCustom(drawn) else settings
+        return StandbyUi(now, shown, night, forecast, battery, alarm, agenda, media, photo, home, incoming)
     }
 
     @Composable

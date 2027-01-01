@@ -25,6 +25,7 @@
     <string name="accent_white">White</string>
     <string name="accent_custom">Customize</string>
     <string name="accent_random">Random</string>
+    <string name="accent_each_start">Random at each start</string>
     <string name="accent_hue">Hue</string>
     <string name="accent_strength">Strength</string>
 

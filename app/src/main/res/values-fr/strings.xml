@@ -23,6 +23,7 @@
     <string name="accent_white">Blanc</string>
     <string name="accent_custom">Personnaliser</string>
     <string name="accent_random">Aléatoire</string>
+    <string name="accent_each_start">Aléatoire à chaque ouverture</string>
     <string name="accent_hue">Teinte</string>
     <string name="accent_strength">Intensité</string>
 
