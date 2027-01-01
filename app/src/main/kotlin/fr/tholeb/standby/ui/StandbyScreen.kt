@@ -120,7 +120,7 @@ fun StandbyScreen(ui: StandbyUi, actions: StandbyActions) {
                 Page.Widgets -> WidgetsPage(ui, actions)
                 Page.Weather -> WeatherPage(ui.now, ui.forecast)
                 Page.Photos -> PhotosPage(ui)
-                Page.Home -> ui.home?.invoke()
+                Page.Home -> Box(Modifier.fillMaxSize().burnInShift(ui.now)) { ui.home?.invoke() }
                 Page.Clocks -> ClocksPage(ui, actions)
             }
         }

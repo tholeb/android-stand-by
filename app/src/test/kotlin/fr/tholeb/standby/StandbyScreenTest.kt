@@ -107,6 +107,8 @@ class StandbyScreenTest {
         ui = ui.copy(home = home)
         wait(2)
         compose.onNodeWithText("Lumières").assertIsDisplayed()
+        wait(300)
+        compose.onNodeWithText("Lumières").assertIsDisplayed()
         ui = ui.copy(home = null)
         wait(2)
         compose.onNodeWithText("Lumières").assertDoesNotExist()

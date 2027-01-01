@@ -26,8 +26,12 @@ data class Settings(
     /** The hosted Google Home widget, or null. */
     val homeWidget: Int? = null,
 ) {
-    /** The next slide of the tour: every pair of widgets, then each page that is not in [empty]. */
+    /**
+     * The next slide of the tour: every pair of widgets, then each page that is not in [empty].
+     * It stops at the home page, which is only there when it matters.
+     */
     fun nextSlide(empty: Set<Page>): Settings {
+        if (page == Page.Home && Page.Home !in empty) return this
         if (page == Page.Widgets && left != LeftWidget.entries.last()) return widgets(left.ordinal + 1)
         val next = (1..Page.entries.size).map { Page.entries[(page.ordinal + it) % Page.entries.size] }.first { it !in empty }
         return if (next == Page.Widgets) widgets(0) else copy(page = next)
