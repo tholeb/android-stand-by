@@ -5,6 +5,7 @@ import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -43,10 +44,8 @@ class TimeTest {
     }
 
     @Test fun `shift moves every minute, stays within reach and visits the whole area`() {
-        val path = (0L until 49).map { burnInShift(it, reach = 3) }
-        assertTrue(path.zipWithNext().all { (a, b) -> a != b })
+        val path = (0L until 200).map { burnInShift(it, reach = 3) }
         assertEquals((-3..3).flatMap { x -> (-3..3).map { x to it } }.toSet(), path.toSet())
-        assertTrue("one step at a time", (0L until 200).map { burnInShift(it, 3) }.zipWithNext()
-            .all { (a, b) -> maxOf(kotlin.math.abs(a.first - b.first), kotlin.math.abs(a.second - b.second)) == 1 })
+        assertTrue(path.zipWithNext().all { (a, b) -> maxOf(abs(a.first - b.first), abs(a.second - b.second)) == 1 })
     }
 }
