@@ -46,7 +46,7 @@ class SensorsTest {
     }
 
     @Test fun `a locked phone reveals only public notices`() {
-        val secret = Notice("k", "Messages", "Léa", "Coucou", public = false)
+        val secret = Notice("k", "Messages", "Léa", "Hello", public = false)
         assertEquals(false, canReveal(secret, locked = true))
         assertEquals(true, canReveal(secret, locked = false))
         assertEquals(true, canReveal(secret.copy(public = true), locked = true))

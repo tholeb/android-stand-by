@@ -97,19 +97,19 @@ class WatcherTest {
 
     @Test fun `the notification can open it at once`() {
         putOnCharger()
-        tap("Afficher")
+        tap("Show")
         assertEquals(StandbyActivity::class.java.name, opened())
         assertEquals(emptySet<String>(), actions().keys)
     }
 
     @Test fun `the notification can delay it by ten minutes`() {
         putOnCharger()
-        tap("Dans 10 min")
+        tap("In 10 min")
         assertEquals(emptySet<String>(), actions().keys)
         pass(Duration.ofSeconds(599))
         assertNull(opened())
         pass(Duration.ofSeconds(1))
-        assertEquals(setOf("Dans 10 min", "Afficher"), actions().keys)
+        assertEquals(setOf("In 10 min", "Show"), actions().keys)
         pass(Duration.ofSeconds(10))
         assertEquals(StandbyActivity::class.java.name, opened())
     }

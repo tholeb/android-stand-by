@@ -1,58 +1,63 @@
-# StandBy pour Android
+# StandBy for Android
 
-Le mode StandBy d'Apple, sur Android. Pose le téléphone à l'horizontale sur son chargeur, verrouillé :
-il devient horloge, cadre photo ou tableau de bord. Pensé pour le Galaxy S26 (One UI 9, Android 17) ; fonctionne dès Android 14.
+Apple's StandBy mode, on Android. Place the phone on its side on a charger, locked, and it becomes
+a clock, a photo frame or a dashboard. Designed for the Galaxy S26 (One UI 9, Android 17); works from Android 14.
+The app is in English and French.
 
 | | |
 |---|---|
-| ![Widgets](docs/screenshots/widgets.png) | ![Mode nuit](docs/screenshots/night.png) |
-| ![Horloge numérique](docs/screenshots/clock-digital.png) | ![Horloge analogique](docs/screenshots/clock-analog.png) |
-| ![Solaire](docs/screenshots/clock-solar.png) | ![Float](docs/screenshots/clock-float.png) |
-| ![Monde](docs/screenshots/clock-world.png) | ![Photos](docs/screenshots/photo.png) |
-| ![Météo](docs/screenshots/weather.png) | ![Réglages](docs/screenshots/settings.png) |
-| ![Couleur personnalisée](docs/screenshots/settings-color.png) | |
-| ![Batterie et musique](docs/screenshots/widgets-battery-media.png) | ![Alarme et agenda](docs/screenshots/widgets-alarm-agenda.png) |
+| ![Widgets](docs/screenshots/widgets.png) | ![Night mode](docs/screenshots/night.png) |
+| ![Digital clock](docs/screenshots/clock-digital.png) | ![Analog clock](docs/screenshots/clock-analog.png) |
+| ![Solar](docs/screenshots/clock-solar.png) | ![Float](docs/screenshots/clock-float.png) |
+| ![World](docs/screenshots/clock-world.png) | ![Photos](docs/screenshots/photo.png) |
+| ![Weather](docs/screenshots/weather.png) | ![Settings](docs/screenshots/settings.png) |
+| ![Battery and music](docs/screenshots/widgets-battery-media.png) | ![Alarm and calendar](docs/screenshots/widgets-alarm-agenda.png) |
+| ![Custom color](docs/screenshots/settings-color.png) | |
 
-## Utilisation
+## Usage
 
-- **Avant de s'afficher**, StandBy prévient par une notification silencieuse : « Afficher » l'ouvre tout de suite,
-  « Dans 10 min » le repousse. Sans réponse, il s'ouvre au bout de 10 secondes.
-- **Tout défile seul** toutes les 30 secondes : widgets, météo, photos, horloge. Toucher l'écran met en pause une minute.
-- **La luminosité tombe au minimum** au bout de 10 secondes. Toucher l'écran la rétablit un instant, sauf en mode nuit.
-- **Glisser à gauche ou à droite** : widgets, météo, photos, horloges.
-- **Google Home** : choisis un widget Google Home dans les réglages. Sa page s'ouvre d'elle-même après l'alarme du matin
-  (entre 4 h et midi), qu'elle soit répétée ou arrêtée, et y reste jusqu'à ce que tu glisses ailleurs, deux heures au plus.
-- **Glisser en haut ou en bas** : changer de widget (chaque pile est indépendante) ou de style d'horloge.
-- **Appui long sur une horloge** : changer de couleur. Les réglages permettent aussi de composer la sienne ou d'en tirer une au hasard.
-- **Notification** : toucher une fois pour lire, une deuxième fois pour fermer. Téléphone verrouillé, seul le nom de l'appli s'affiche.
-- **Dans le noir** : tout passe en rouge et la luminosité baisse.
+- **Before it shows**, StandBy tells you with a silent notification: "Show" opens it right away,
+  "In 10 min" puts it off. If you do nothing, it opens after 10 seconds.
+- **Everything moves by itself** every 30 seconds: widgets, weather, photos, clock. Touching the screen pauses it for a minute.
+- **Brightness drops to the minimum** after 10 seconds. Touching the screen restores it for a moment, except in night mode.
+- **Swipe left or right**: widgets, weather, photos, clocks.
+- **Google Home**: choose a Google Home widget in the settings. Its page opens by itself after the morning alarm
+  (between 4:00 and noon), whether you snooze or stop it, and stays until you swipe away, for two hours at most.
+- **Swipe up or down**: change the widget (each stack moves on its own) or the clock style.
+- **Long press on a clock**: change the color. In the settings you can also make your own or draw one at random.
+- **Notification**: touch once to read it, again to close it. While the phone is locked, only the app's name is shown.
+- **In the dark**: everything turns red and the brightness drops.
 
-StandBy se ferme quand on débranche ou redresse le téléphone. Si tu le quittes toi-même, il ne revient qu'après
-avoir débranché, redressé ou déverrouillé le téléphone.
+StandBy closes when you unplug the phone or stand it up. If you leave it yourself, it only comes back after
+you unplug the phone, stand it up or unlock it.
 
-## Installation sur le Galaxy S26
+The app follows the phone's language. To choose another: Android settings › Apps › StandBy › Language.
 
-1. Désactive le **Blocage auto** : Paramètres › Sécurité et confidentialité › Blocage auto.
-2. Installe l'APK, ouvre StandBy et active **Affichage automatique**.
-3. Accorde **Afficher par-dessus les autres applis** et **Batterie sans restriction**.
-4. Si Android refuse un accès (« paramètre restreint ») : Infos de l'appli › ⋮ › **Autoriser les paramètres restreints**.
+## Installing on the Galaxy S26
 
-La météo, l'agenda, les notifications et la musique sont facultatifs. Seule la météo utilise Internet : une fois autorisée,
-elle envoie ta position arrondie à environ 10 km à [Open-Meteo](https://open-meteo.com/) (données CC BY 4.0). Rien d'autre ne quitte le téléphone.
+1. Turn off **Auto Blocker**: Settings › Security and privacy › Auto Blocker.
+2. Install the APK, open StandBy and turn on **Show automatically**.
+3. Allow **Appear on top** and **Unrestricted battery use**.
+4. If Android refuses an access ("restricted setting"): App info › ⋮ › **Allow restricted settings**.
 
-## Développement
+Weather, calendar, notifications and music are optional. Only the weather uses the Internet: once allowed,
+it sends your location, rounded to about 10 km, to [Open-Meteo](https://open-meteo.com/) (data under CC BY 4.0). Nothing else leaves the phone.
+
+## Development
 
 ```bash
 ./gradlew :app:assembleRelease        # APK
-./gradlew test verifyRoborazziDebug   # tests et comparaison des captures
-./gradlew recordRoborazziDebug        # met à jour docs/screenshots
-./gradlew :core:pitest                # tests de mutation
+./gradlew test verifyRoborazziDebug   # tests and screenshot comparison
+./gradlew recordRoborazziDebug        # updates docs/screenshots
+./gradlew :core:pitest                # mutation tests
 ```
 
-### Publier une version
+Texts live in `app/src/main/res/values` (English) and `values-fr` (French). Lint fails if one is missing.
 
-Publier une release GitHub `vX.Y.Z` lance les tests, compile l'APK signé et l'attache à la release.
-À faire une seule fois, pour créer la clé de signature et la confier à GitHub :
+### Publishing a version
+
+Publishing a GitHub release `vX.Y.Z` runs the tests, builds the signed APK and attaches it to the release.
+To do once, to create the signing key and hand it to GitHub:
 
 ```bash
 keytool -genkeypair -storetype PKCS12 -keystore standby.p12 -alias standby -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=StandBy"
@@ -60,17 +65,17 @@ base64 < standby.p12 | gh secret set KEYSTORE_BASE64 --repo tholeb/android-stand
 gh secret set KEYSTORE_PASSWORD --repo tholeb/android-stand-by
 ```
 
-Garde `standby.p12` et son mot de passe en lieu sûr : sans eux, impossible de mettre à jour l'appli sans la désinstaller.
+Keep `standby.p12` and its password somewhere safe: without them, the app cannot be updated without uninstalling it.
 
-`core` contient les règles, en Kotlin pur ; `app` contient Android et Compose.
+`core` holds the rules, in pure Kotlin; `app` holds Android and Compose.
 
-| Terme | Sens |
+| Term | Meaning |
 |---|---|
-| Session | Ce que le téléphone perçoit (charge, orientation, usage) et la phase qui en découle |
-| Phase | `Waiting` (en attente), `Announced` (annoncé), `Snoozed` (repoussé de 10 min), `Shown` (affiché), `Dismissed` (quitté par l'utilisateur) |
-| Watcher | Service qui alimente la session et ouvre StandBy |
-| In use | Écran allumé et déverrouillé : StandBy n'interrompt jamais |
-| Notice | Notification montrée en plein écran |
-| Accent | Couleur choisie pour les horloges et widgets |
+| Session | What the phone senses (charging, orientation, use) and the phase that follows from it |
+| Phase | `Waiting`, `Announced`, `Snoozed` (put off for 10 min), `Shown`, `Dismissed` (left by the user) |
+| Watcher | Service that feeds the session and opens StandBy |
+| In use | Screen on and unlocked: StandBy never interrupts |
+| Notice | Notification shown full screen |
+| Accent | Color chosen for the clocks and widgets |
 
-Police Nunito, licence [OFL](licenses/Nunito-OFL.txt).
+Nunito font, [OFL](licenses/Nunito-OFL.txt) license.

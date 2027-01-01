@@ -29,7 +29,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "fr-rFR-w384dp-h1100dp-port")
+@Config(qualifiers = "en-rGB-w384dp-h1100dp-port")
 class SettingsScreenTest {
     @get:Rule val compose = createComposeRule()
     private var settings by mutableStateOf(Settings())
@@ -46,36 +46,36 @@ class SettingsScreenTest {
     }
 
     @Test fun `random gives another color each time`() {
-        val colors = List(5) { press("Aléatoire"); compose.waitForIdle(); settings.color }
+        val colors = List(5) { press("Random"); compose.waitForIdle(); settings.color }
         assertEquals(5, colors.distinct().size)
     }
 
     @Test fun `the sliders make a custom color`() {
-        compose.onNodeWithContentDescription("Teinte").assertDoesNotExist()
-        press("Personnaliser")
-        slide("Intensité", .5f)
-        slide("Teinte", 120f)
+        compose.onNodeWithContentDescription("Hue").assertDoesNotExist()
+        press("Customize")
+        slide("Strength", .5f)
+        slide("Hue", 120f)
         assertEquals(Color(0xFF80FF80), settings.color)
     }
 
     @Test fun `going through white keeps the hue`() {
-        press("Personnaliser")
-        slide("Teinte", 120f)
-        slide("Intensité", 0f)
+        press("Customize")
+        slide("Hue", 120f)
+        slide("Strength", 0f)
         assertEquals(Color.White, settings.color)
-        slide("Intensité", .5f)
+        slide("Strength", .5f)
         assertEquals(Color(0xFF80FF80), settings.color)
     }
 
     @Test fun `a custom color is kept while trying a preset`() {
-        press("Aléatoire")
+        press("Random")
         compose.waitForIdle()
         val mine = settings.color
         compose.onNodeWithContentDescription("Mint").performScrollTo().performClick()
         compose.waitForIdle()
         assertEquals(Accent.Mint, settings.accent)
-        press("Personnaliser")
-        compose.onNodeWithContentDescription("Teinte").performScrollTo().assertIsDisplayed()
+        press("Customize")
+        compose.onNodeWithContentDescription("Hue").performScrollTo().assertIsDisplayed()
         assertEquals(mine, settings.color)
     }
 
