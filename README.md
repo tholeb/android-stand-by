@@ -57,7 +57,7 @@ Texts live in `app/src/main/res/values` (English) and `values-fr` (French). Lint
 
 ### Publishing a version
 
-Publishing a GitHub release `vX.Y.Z` runs the tests, builds the signed APK and attaches it to the release.
+Pull requests run the tests and lint. Publishing a GitHub release `vX.Y.Z` builds the signed APK and attaches it to the release.
 To do once, to create the signing key and hand it to GitHub:
 
 ```bash
