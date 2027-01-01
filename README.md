@@ -40,6 +40,19 @@ L'agenda, les notifications et la musique sont facultatifs. L'appli n'a pas la p
 ./gradlew :core:pitest                # tests de mutation
 ```
 
+### Publier une version
+
+Publier une release GitHub `vX.Y.Z` lance les tests, compile l'APK signé et l'attache à la release.
+À faire une seule fois, pour créer la clé de signature et la confier à GitHub :
+
+```bash
+keytool -genkeypair -storetype PKCS12 -keystore standby.p12 -alias standby -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=StandBy"
+base64 < standby.p12 | gh secret set KEYSTORE_BASE64 --repo tholeb/android-stand-by
+gh secret set KEYSTORE_PASSWORD --repo tholeb/android-stand-by
+```
+
+Garde `standby.p12` et son mot de passe en lieu sûr : sans eux, impossible de mettre à jour l'appli sans la désinstaller.
+
 `core` contient les règles, en Kotlin pur ; `app` contient Android et Compose.
 
 | Terme | Sens |
