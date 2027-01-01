@@ -68,13 +68,13 @@ class StandbyScreenTest {
 
     @Test fun `slides change by themselves`() {
         show(sampleUi())
-        compose.onNodeWithText("Janvier").assertIsDisplayed()
+        compose.onNodeWithText("January").assertIsDisplayed()
         wait(32)
-        compose.onNodeWithText("Déjeuner en famille").assertIsDisplayed()
+        compose.onNodeWithText("Family lunch").assertIsDisplayed()
         wait(30)
         compose.onNodeWithText("Clair de lune").assertIsDisplayed()
         wait(30)
-        compose.onNodeWithText("Éclaircies").assertIsDisplayed()
+        compose.onNodeWithText("Sunny spells").assertIsDisplayed()
     }
 
     @Test fun `touching the screen holds the slide for a minute`() {
@@ -100,19 +100,19 @@ class StandbyScreenTest {
         assertTrue(dimmed)
     }
 
-    private val home = @Composable { BasicText("Lumières") }
+    private val home = @Composable { BasicText("Lights") }
 
     @Test fun `the home page opens by itself when the morning comes, and leaves with it`() {
         show(sampleUi(Settings(page = Page.Clocks)))
         ui = ui.copy(home = home)
         wait(2)
-        compose.onNodeWithText("Lumières").assertIsDisplayed()
+        compose.onNodeWithText("Lights").assertIsDisplayed()
         wait(300)
-        compose.onNodeWithText("Lumières").assertIsDisplayed()
+        compose.onNodeWithText("Lights").assertIsDisplayed()
         ui = ui.copy(home = null)
         wait(2)
-        compose.onNodeWithText("Lumières").assertDoesNotExist()
-        compose.onNodeWithText("Janvier").assertIsDisplayed()
+        compose.onNodeWithText("Lights").assertDoesNotExist()
+        compose.onNodeWithText("January").assertIsDisplayed()
     }
 
     @Test fun `outside the morning there is no home page to swipe to`() {
@@ -146,25 +146,25 @@ class StandbyScreenTest {
 
     @Test fun `widget stacks are swiped independently`() {
         show(sampleUi())
-        compose.onNodeWithText("Janvier").performTouchInput { swipeUp(startY = centerY, endY = centerY - 600f) }
+        compose.onNodeWithText("January").performTouchInput { swipeUp(startY = centerY, endY = centerY - 600f) }
         compose.waitForIdle()
         assertEquals(Settings(right = RightWidget.Agenda), ui.settings)
-        compose.onNodeWithText("Déjeuner en famille").assertIsDisplayed()
+        compose.onNodeWithText("Family lunch").assertIsDisplayed()
     }
 
     @Test fun `media buttons drive the player`() {
         val done = mutableListOf<MediaAction>()
         val start = sampleUi(Settings(right = RightWidget.Media))
         show(start.copy(media = start.media?.copy(perform = done::add)))
-        for (label in listOf("Précédent", "Pause", "Suivant")) compose.onNodeWithContentDescription(label).performClick()
+        for (label in listOf("Previous", "Pause", "Next")) compose.onNodeWithContentDescription(label).performClick()
         assertEquals(MediaAction.entries.toList(), done)
     }
 
     @Test fun `a notice shows its sender, then its content on tap, then leaves`() {
         show(sampleUi().copy(incoming = sampleNotice()))
-        compose.onNodeWithText("On se retrouve à 18 h ?").assertDoesNotExist()
+        compose.onNodeWithText("See you at 6?").assertDoesNotExist()
         compose.onNodeWithText("Messages").performClick()
-        compose.onNodeWithText("On se retrouve à 18 h ?").assertIsDisplayed()
+        compose.onNodeWithText("See you at 6?").assertIsDisplayed()
         compose.onNodeWithText("Messages").performClick()
         assertNull(ui.incoming)
     }
@@ -172,7 +172,7 @@ class StandbyScreenTest {
     @Test fun `a locked phone never shows the content`() {
         show(sampleUi().copy(incoming = sampleNotice()), locked = true)
         compose.onNodeWithText("Messages").performClick()
-        compose.onNodeWithText("On se retrouve à 18 h ?").assertDoesNotExist()
+        compose.onNodeWithText("See you at 6?").assertDoesNotExist()
     }
 
     @Test fun `a notice leaves by itself`() {

@@ -177,6 +177,17 @@ private val NightMode.label
         NightMode.Never -> R.string.night_never
     }
 
+private val Accent.label
+    get() = when (this) {
+        Accent.Orange -> R.string.accent_orange
+        Accent.Rose -> R.string.accent_rose
+        Accent.Mint -> R.string.accent_mint
+        Accent.Blue -> R.string.accent_blue
+        Accent.Violet -> R.string.accent_violet
+        Accent.White -> R.string.accent_white
+        Accent.Custom -> R.string.accent_custom
+    }
+
 @Composable
 private fun AccentRow(settings: Settings, change: (Settings.() -> Settings) -> Unit) {
     fun customize(color: Color) = change { copy(accent = Accent.Custom, customColor = color.toArgb().toLong() and 0xFFFFFFFF) }
@@ -184,14 +195,14 @@ private fun AccentRow(settings: Settings, change: (Settings.() -> Settings) -> U
         Text(stringResource(R.string.accent), style = MaterialTheme.typography.bodyLarge)
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
             (Accent.entries - Accent.Custom).forEach { accent ->
-                Swatch(settings.copy(accent = accent).color, accent.name, accent == settings.accent) { change { copy(accent = accent) } }
+                Swatch(settings.copy(accent = accent).color, stringResource(accent.label), accent == settings.accent) { change { copy(accent = accent) } }
             }
         }
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
             FilterChip(
                 settings.accent == Accent.Custom,
                 { change { copy(accent = Accent.Custom) } },
-                { Text(stringResource(R.string.accent_custom)) },
+                { Text(stringResource(Accent.Custom.label)) },
                 leadingIcon = { Box(Modifier.size(18.dp).background(Color(settings.customColor), CircleShape)) },
             )
             AssistChip({ customize(randomAccent()) }, { Text(stringResource(R.string.accent_random)) })

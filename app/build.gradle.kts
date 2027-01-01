@@ -44,6 +44,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
+    androidResources {
+        generateLocaleConfig = true
+        localeFilters += listOf("en", "fr") // libraries bring dozens more, which would hide French behind English
+    }
     testOptions.unitTests.isIncludeAndroidResources = true
 }
 

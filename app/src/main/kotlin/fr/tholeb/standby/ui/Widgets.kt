@@ -116,7 +116,7 @@ private fun BatteryWidget(battery: Battery, unit: Dp) {
             )
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Label("${battery.percent} %", unit * 22, weight = FontWeight.Black)
+            Label(stringResource(R.string.widget_battery_level, battery.percent), unit * 22, weight = FontWeight.Black)
             Label(
                 stringResource(if (battery.charging) R.string.widget_battery_charging else R.string.widget_battery),
                 unit * 7, color = Dim,

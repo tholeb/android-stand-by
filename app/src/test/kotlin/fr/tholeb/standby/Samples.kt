@@ -36,14 +36,14 @@ fun sampleUi(settings: Settings = Settings()) = StandbyUi(
     battery = Battery(72, charging = true),
     alarm = now.plusDays(1).withHour(7).withMinute(30),
     agenda = listOf(
-        AgendaEvent("Déjeuner en famille", now.withHour(12).withMinute(30), allDay = false, argb = 0xFF64B5FF.toInt()),
-        AgendaEvent("Dentiste", now.plusDays(1).withHour(9).withMinute(0), allDay = false, argb = 0xFFFF6482.toInt()),
+        AgendaEvent("Family lunch", now.withHour(12).withMinute(30), allDay = false, argb = 0xFF64B5FF.toInt()),
+        AgendaEvent("Dentist", now.plusDays(1).withHour(9).withMinute(0), allDay = false, argb = 0xFFFF6482.toInt()),
     ),
     media = NowPlaying("Clair de lune", "Claude Debussy", playing = true, art = gradient(300, 300, *sunset)) {},
     photo = gradient(1600, 740, *sunset),
 )
 
 fun sampleNotice() = IncomingNotice(
-    Notice("k", "Messages", "Léa", "On se retrouve à 18 h ?", public = false),
+    Notice("k", "Messages", "Léa", "See you at 6?", public = false),
     icon = gradient(128, 128, 0xFF34C759.toInt(), 0xFF1E8E3E.toInt()),
 )
