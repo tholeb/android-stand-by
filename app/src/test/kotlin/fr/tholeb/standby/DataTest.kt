@@ -35,6 +35,7 @@ class DataTest {
             true, NightMode.Always, Accent.Mint, Page.Clocks, ClockStyle.World, LeftWidget.Battery, RightWidget.Media,
             listOf("content://a", "content://b"),
             homeWidget = 42,
+            customColor = 0xFF123456,
         )
         SettingsStore(context).update { custom }
         assertEquals(custom, SettingsStore(context).state.value)

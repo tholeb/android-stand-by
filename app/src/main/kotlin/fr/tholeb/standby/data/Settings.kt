@@ -10,8 +10,10 @@ enum class Page { Widgets, Weather, Photos, Clocks, Home }
 enum class ClockStyle { Digital, Analog, Solar, Float, World }
 enum class LeftWidget { Clock, Alarm, Battery }
 enum class RightWidget { Month, Agenda, Media }
-enum class Accent(val argb: Long) {
+/** The colors on offer. [Custom] has none of its own, see [Settings.customColor]. */
+enum class Accent(val argb: Long?) {
     Orange(0xFFFF9F0A), Rose(0xFFFF6482), Mint(0xFF66E0C2), Blue(0xFF64B5FF), Violet(0xFFB59BFF), White(0xFFF5F5F7),
+    Custom(null),
 }
 
 data class Settings(
@@ -25,6 +27,8 @@ data class Settings(
     val photos: List<String> = emptyList(),
     /** The hosted Google Home widget, or null. */
     val homeWidget: Int? = null,
+    /** What [Accent.Custom] stands for, kept while another accent is in use. */
+    val customColor: Long = 0xFFB8F04A,
 ) {
     /**
      * The next slide of the tour: every pair of widgets, then each page that is not in [empty].
@@ -57,6 +61,7 @@ class SettingsStore(context: Context) {
                 putString(it.declaringJavaClass.simpleName, it.name)
             }
             if (new.homeWidget == null) remove("homeWidget") else putInt("homeWidget", new.homeWidget)
+            putLong("customColor", new.customColor)
             putString("photos", new.photos.joinToString("\n"))
         }
     }
@@ -73,6 +78,7 @@ class SettingsStore(context: Context) {
             right = stored(default.right),
             photos = prefs.getString("photos", "").orEmpty().lines().filter(String::isNotEmpty),
             homeWidget = prefs.getInt("homeWidget", 0).takeIf { it != 0 },
+            customColor = prefs.getLong("customColor", default.customColor),
         )
     }
 

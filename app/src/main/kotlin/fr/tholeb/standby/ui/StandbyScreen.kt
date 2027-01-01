@@ -181,7 +181,7 @@ private fun ClocksPage(ui: StandbyUi, actions: StandbyActions) {
     }
     Box(Modifier.fillMaxSize().then(nextAccent)) {
         VerticalEnumPager(ClockStyle.entries, ui.settings.clock, { actions.change { copy(clock = it) } }) { style ->
-            Clock(style, ui.now, ui.settings.accent.color)
+            Clock(style, ui.now, ui.settings.color)
         }
     }
 }

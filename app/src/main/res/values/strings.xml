@@ -16,6 +16,10 @@
     <string name="night_always">Toujours</string>
     <string name="night_never">Jamais</string>
     <string name="accent">Couleur</string>
+    <string name="accent_custom">Personnaliser</string>
+    <string name="accent_random">Aléatoire</string>
+    <string name="accent_hue">Teinte</string>
+    <string name="accent_strength">Intensité</string>
 
     <string name="section_content">Contenu</string>
     <string name="photos">Photos</string>

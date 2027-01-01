@@ -55,4 +55,10 @@ class ScreenshotTest {
     fun settings() = shoot("settings") {
         SettingsScreen(Settings(autoStart = true), setOf(Access.Overlay, Access.Battery), SettingsActions())
     }
+
+    @Test
+    @Config(qualifiers = "fr-rFR-w384dp-h1100dp-port-night-xhdpi")
+    fun customColor() = shoot("settings-color") {
+        SettingsScreen(Settings(accent = Accent.Custom), emptySet(), SettingsActions())
+    }
 }
