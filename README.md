@@ -29,6 +29,9 @@ The app is in English and French.
 - **Notification**: touch once to read it, again to close it. While the phone is locked, only the app's name is shown.
 - **In the dark**: everything turns red and the brightness drops.
 
+StandBy waits for the phone to lock, so closing it leads to the lock screen. If it takes long to appear, shorten
+**Settings › Lock screen › Secure lock settings › Lock automatically when screen turns off**.
+
 StandBy closes when you unplug the phone or stand it up. If you leave it yourself, it only comes back after
 you unplug the phone, stand it up or unlock it.
 
@@ -75,7 +78,7 @@ Keep `standby.p12` and its password somewhere safe: without them, the app cannot
 | Session | What the phone senses (charging, orientation, use) and the phase that follows from it |
 | Phase | `Waiting`, `Announced`, `Snoozed` (put off for 10 min), `Shown`, `Dismissed` (left by the user) |
 | Watcher | Service that feeds the session and opens StandBy |
-| In use | Screen on and unlocked: StandBy never interrupts |
+| In use | Not locked yet, or screen on if the phone has no screen lock: StandBy never interrupts |
 | Notice | Notification shown full screen |
 | Accent | Color chosen for the clocks and widgets |
 

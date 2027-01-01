@@ -26,6 +26,7 @@ import fr.tholeb.standby.data.battery
 import fr.tholeb.standby.data.broadcasts
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -35,6 +36,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 
 /** Feeds the sensors into the session and opens StandBy when the session says so. */
@@ -104,10 +106,23 @@ class WatcherService : Service() {
         if (wakeLock.isHeld) wakeLock.release()
     }
 
+    /**
+     * A phone with a screen lock is in use until it locks, often some time after its screen goes off.
+     * Lighting the screen before that would cancel the lock, and closing StandBy would reveal an open phone.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun phoneInUse(): Flow<Boolean> {
         val keyguard = getSystemService(KeyguardManager::class.java)
-        return broadcasts(Intent.ACTION_SCREEN_ON, Intent.ACTION_SCREEN_OFF, Intent.ACTION_USER_PRESENT) {
-            power.isInteractive && !keyguard.isKeyguardLocked
+        fun inUse() = !keyguard.isKeyguardLocked && (power.isInteractive || keyguard.isDeviceSecure)
+        return broadcasts(Intent.ACTION_SCREEN_ON, Intent.ACTION_SCREEN_OFF, Intent.ACTION_USER_PRESENT) { it?.action }.transformLatest { action ->
+            // Sent on unlocking, a little before the lock is reported gone.
+            if (action == Intent.ACTION_USER_PRESENT) return@transformLatest emit(true)
+            while (inUse() && !power.isInteractive) { // no broadcast tells when it locks
+                emit(true)
+                if (app.session.value.charging) stayAwake()
+                delay(2.seconds)
+            }
+            emit(inUse())
         }
     }
 

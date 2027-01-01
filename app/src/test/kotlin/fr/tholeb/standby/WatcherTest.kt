@@ -144,6 +144,29 @@ class WatcherTest {
         assertEquals(StandbyActivity::class.java.name, opened())
     }
 
+    @Test fun `waits for the lock that comes some time after the screen goes off`() {
+        val keyguard = shadowOf(app.getSystemService(KeyguardManager::class.java))
+        keyguard.setIsDeviceSecure(true)
+        putOnCharger()
+        screen(on = false, locked = false)
+        pass(Duration.ofMinutes(5))
+        assertEquals(emptySet<String>(), actions().keys)
+        assertNull(opened())
+        keyguard.setKeyguardLocked(true)
+        pass(Duration.ofSeconds(13))
+        assertEquals(StandbyActivity::class.java.name, opened())
+    }
+
+    @Test fun `leaves a phone alone as soon as it is unlocked, even if the lock still seems to be there`() {
+        screen(on = true, locked = true)
+        app.sendBroadcast(Intent(Intent.ACTION_USER_PRESENT))
+        settle()
+        putOnCharger()
+        pass(Duration.ofSeconds(10))
+        assertEquals(emptySet<String>(), actions().keys)
+        assertNull(opened())
+    }
+
     @Test fun `does not even listen to the accelerometer on battery`() {
         onItsSide()
         assertFalse(app.session.value.landscape)
