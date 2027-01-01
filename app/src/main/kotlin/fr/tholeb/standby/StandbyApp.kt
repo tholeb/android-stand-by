@@ -9,6 +9,7 @@ import fr.tholeb.standby.core.Notice
 import fr.tholeb.standby.core.Session
 import fr.tholeb.standby.core.SessionEvent
 import fr.tholeb.standby.data.SettingsStore
+import fr.tholeb.standby.data.WeatherStore
 import fr.tholeb.standby.data.nextAlarm
 import java.time.Instant
 import kotlinx.coroutines.MainScope
@@ -23,6 +24,7 @@ data class IncomingNotice(val notice: Notice, val icon: ImageBitmap?)
 /** State shared by the watcher service, the notification listener and the screens. */
 class StandbyApp : Application() {
     val settings by lazy { SettingsStore(this) }
+    val weather by lazy { WeatherStore(this) }
 
     private val _session = MutableStateFlow(Session())
     val session = _session.asStateFlow()

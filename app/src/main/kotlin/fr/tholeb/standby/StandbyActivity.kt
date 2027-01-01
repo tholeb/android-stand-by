@@ -19,8 +19,10 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import fr.tholeb.standby.core.NightMode
 import fr.tholeb.standby.core.Phase
 import fr.tholeb.standby.core.SessionEvent
@@ -33,7 +35,6 @@ import fr.tholeb.standby.data.agenda
 import fr.tholeb.standby.data.ambientLux
 import fr.tholeb.standby.data.Page
 import fr.tholeb.standby.data.battery
-import fr.tholeb.standby.data.forecast
 import fr.tholeb.standby.data.loadPhoto
 import fr.tholeb.standby.data.nextAlarm
 import fr.tholeb.standby.data.nowPlaying
@@ -72,6 +73,7 @@ class StandbyActivity : ComponentActivity() {
         }
         app.incoming.value = null
         setContent { StandbyScreen(rememberUi(), remember { actions() }) }
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { app.weather.keepFresh() } }
         lifecycleScope.launch {
             app.session.first { automatic && it.phase != Phase.Shown }
             finish()
@@ -122,7 +124,7 @@ class StandbyActivity : ComponentActivity() {
         val now by live(ZonedDateTime.now()) { everySecond() }
         val battery by live(Battery(0, charging = false)) { battery() }
         val alarm by live(null) { nextAlarm() }
-        val forecast by live(emptyList()) { forecast() }
+        val weather by app.weather.state.collectAsStateWithLifecycle()
         val agenda by live(emptyList()) { agenda() }
         val media by live(null) { nowPlaying() }
         val night by live(settings.night == NightMode.Always, settings.night) { night(settings.night) }
@@ -135,7 +137,7 @@ class StandbyActivity : ComponentActivity() {
             }
         }
         val shown = if (settings.accent == Accent.EachStart) settings.withCustom(drawn) else settings
-        return StandbyUi(now, shown, night, forecast, battery, alarm, agenda, media, photo, home, incoming)
+        return StandbyUi(now, shown, night, weather, battery, alarm, agenda, media, photo, home, incoming)
     }
 
     @Composable

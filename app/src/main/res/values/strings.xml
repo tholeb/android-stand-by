@@ -62,7 +62,11 @@
     <string name="widget_agenda_none">Nothing planned</string>
     <string name="widget_all_day">All day</string>
     <string name="widget_media_none">Nothing playing</string>
-    <string name="weather_none">Weather unavailable. Allow it in the StandBy app</string>
+    <string name="weather_searching">Looking for the weather…</string>
+    <string name="weather_not_allowed">Allow the weather in the StandBy app</string>
+    <string name="weather_location_off">Turn on the phone’s location to see the weather</string>
+    <string name="weather_no_location">The phone can’t tell where it is. Trying again soon</string>
+    <string name="weather_unreachable">The weather service isn’t answering. Trying again soon</string>
     <string name="sky_clear">Clear</string>
     <string name="sky_partly_cloudy">Sunny spells</string>
     <string name="sky_cloudy">Cloudy</string>
