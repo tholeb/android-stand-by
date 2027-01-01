@@ -44,6 +44,8 @@ class ScreenshotTest {
     @Test fun batteryAndMedia() =
         standby("widgets-battery-media", sampleUi(Settings(left = LeftWidget.Battery, right = RightWidget.Media)))
 
+    @Test fun weather() = standby("weather", sampleUi(Settings(page = Page.Weather)))
+
     @Test fun photo() = standby("photo", sampleUi(Settings(page = Page.Photos)))
     @Test fun night() = standby("night", sampleUi().copy(night = true))
     @Test fun notice() = standby("notice", sampleUi().copy(incoming = sampleNotice()))

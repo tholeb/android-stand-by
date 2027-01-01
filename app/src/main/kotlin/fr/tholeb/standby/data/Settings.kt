@@ -6,7 +6,7 @@ import fr.tholeb.standby.core.NightMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-enum class Page { Widgets, Photos, Clocks }
+enum class Page { Widgets, Weather, Photos, Clocks }
 enum class ClockStyle { Digital, Analog, Solar, Float, World }
 enum class LeftWidget { Clock, Alarm, Battery }
 enum class RightWidget { Month, Agenda, Media }
@@ -23,7 +23,17 @@ data class Settings(
     val left: LeftWidget = LeftWidget.Clock,
     val right: RightWidget = RightWidget.Month,
     val photos: List<String> = emptyList(),
-)
+) {
+    /** The next slide of the tour: every pair of widgets, then each page that is not in [empty]. */
+    fun nextSlide(empty: Set<Page>): Settings {
+        if (page == Page.Widgets && left != LeftWidget.entries.last()) return widgets(left.ordinal + 1)
+        val next = (1..Page.entries.size).map { Page.entries[(page.ordinal + it) % Page.entries.size] }.first { it !in empty }
+        return if (next == Page.Widgets) widgets(0) else copy(page = next)
+    }
+
+    private fun widgets(pair: Int) =
+        copy(page = Page.Widgets, left = LeftWidget.entries[pair], right = RightWidget.entries[pair])
+}
 
 /** The only reader and writer of the preferences file. */
 class SettingsStore(context: Context) {

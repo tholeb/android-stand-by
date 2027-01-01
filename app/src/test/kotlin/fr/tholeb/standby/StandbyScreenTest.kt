@@ -29,6 +29,7 @@ import fr.tholeb.standby.ui.StandbyUi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,6 +39,7 @@ import org.robolectric.RobolectricTestRunner
 class StandbyScreenTest {
     @get:Rule val compose = createComposeRule()
     private var ui by mutableStateOf(sampleUi())
+    private var dimmed by mutableStateOf(false)
 
     private fun show(start: StandbyUi, locked: Boolean = false) {
         ui = start
@@ -45,6 +47,7 @@ class StandbyScreenTest {
             change = { change -> ui = ui.copy(settings = ui.settings.change()) },
             canReveal = { canReveal(it.notice, locked) },
             dismissNotice = { ui = ui.copy(incoming = null) },
+            dim = { dimmed = it },
         )
         compose.setContent { StandbyScreen(ui, actions) }
     }
@@ -53,7 +56,46 @@ class StandbyScreenTest {
         show(sampleUi())
         compose.onRoot().performTouchInput { swipeLeft() }
         compose.waitForIdle()
-        assertEquals(Page.Photos, ui.settings.page)
+        assertEquals(Page.Weather, ui.settings.page)
+    }
+
+    private fun wait(seconds: Int) {
+        compose.mainClock.advanceTimeBy(seconds * 1_000L)
+        compose.waitForIdle()
+    }
+
+    @Test fun `slides change by themselves`() {
+        show(sampleUi())
+        compose.onNodeWithText("Janvier").assertIsDisplayed()
+        wait(32)
+        compose.onNodeWithText("Déjeuner en famille").assertIsDisplayed()
+        wait(30)
+        compose.onNodeWithText("Clair de lune").assertIsDisplayed()
+        wait(30)
+        compose.onNodeWithText("Éclaircies").assertIsDisplayed()
+    }
+
+    @Test fun `touching the screen holds the slide for a minute`() {
+        show(sampleUi())
+        wait(25)
+        compose.onRoot().performClick()
+        compose.waitForIdle()
+        wait(55)
+        assertEquals(Settings(), ui.settings)
+        wait(10)
+        assertEquals(RightWidget.Agenda, ui.settings.right)
+    }
+
+    @Test fun `dims after ten seconds and brightens when touched`() {
+        show(sampleUi())
+        assertFalse(dimmed)
+        wait(11)
+        assertTrue(dimmed)
+        compose.onRoot().performClick()
+        compose.waitForIdle()
+        assertFalse(dimmed)
+        wait(11)
+        assertTrue(dimmed)
     }
 
     @Test fun `the digital clock shows the whole time`() {

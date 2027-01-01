@@ -9,11 +9,16 @@ il devient horloge, cadre photo ou tableau de bord. Pensé pour le Galaxy S26 (O
 | ![Horloge numérique](docs/screenshots/clock-digital.png) | ![Horloge analogique](docs/screenshots/clock-analog.png) |
 | ![Solaire](docs/screenshots/clock-solar.png) | ![Float](docs/screenshots/clock-float.png) |
 | ![Monde](docs/screenshots/clock-world.png) | ![Photos](docs/screenshots/photo.png) |
+| ![Météo](docs/screenshots/weather.png) | ![Réglages](docs/screenshots/settings.png) |
 | ![Batterie et musique](docs/screenshots/widgets-battery-media.png) | ![Alarme et agenda](docs/screenshots/widgets-alarm-agenda.png) |
 
 ## Utilisation
 
-- **Glisser à gauche ou à droite** : widgets, photos, horloges.
+- **Avant de s'afficher**, StandBy prévient par une notification silencieuse : « Afficher » l'ouvre tout de suite,
+  « Dans 10 min » le repousse. Sans réponse, il s'ouvre au bout de 10 secondes.
+- **Tout défile seul** toutes les 30 secondes : widgets, météo, photos, horloge. Toucher l'écran met en pause une minute.
+- **La luminosité tombe au minimum** au bout de 10 secondes. Toucher l'écran la rétablit un instant, sauf en mode nuit.
+- **Glisser à gauche ou à droite** : widgets, météo, photos, horloges.
 - **Glisser en haut ou en bas** : changer de widget (chaque pile est indépendante) ou de style d'horloge.
 - **Appui long sur une horloge** : changer de couleur.
 - **Notification** : toucher une fois pour lire, une deuxième fois pour fermer. Téléphone verrouillé, seul le nom de l'appli s'affiche.
@@ -29,7 +34,8 @@ avoir débranché, redressé ou déverrouillé le téléphone.
 3. Accorde **Afficher par-dessus les autres applis** et **Batterie sans restriction**.
 4. Si Android refuse un accès (« paramètre restreint ») : Infos de l'appli › ⋮ › **Autoriser les paramètres restreints**.
 
-L'agenda, les notifications et la musique sont facultatifs. L'appli n'a pas la permission Internet : rien ne quitte le téléphone.
+La météo, l'agenda, les notifications et la musique sont facultatifs. Seule la météo utilise Internet : une fois autorisée,
+elle envoie ta position arrondie à environ 10 km à [Open-Meteo](https://open-meteo.com/) (données CC BY 4.0). Rien d'autre ne quitte le téléphone.
 
 ## Développement
 
@@ -58,7 +64,7 @@ Garde `standby.p12` et son mot de passe en lieu sûr : sans eux, impossible de m
 | Terme | Sens |
 |---|---|
 | Session | Ce que le téléphone perçoit (charge, orientation, usage) et la phase qui en découle |
-| Phase | `Waiting` (en attente), `Shown` (affiché), `Dismissed` (quitté par l'utilisateur) |
+| Phase | `Waiting` (en attente), `Announced` (annoncé), `Snoozed` (repoussé de 10 min), `Shown` (affiché), `Dismissed` (quitté par l'utilisateur) |
 | Watcher | Service qui alimente la session et ouvre StandBy |
 | In use | Écran allumé et déverrouillé : StandBy n'interrompt jamais |
 | Notice | Notification montrée en plein écran |

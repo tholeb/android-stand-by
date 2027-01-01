@@ -6,6 +6,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +24,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -39,6 +42,7 @@ import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -47,6 +51,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.tholeb.standby.IncomingNotice
 import fr.tholeb.standby.R
+import fr.tholeb.standby.core.HourForecast
+import fr.tholeb.standby.core.from
 import fr.tholeb.standby.core.nightMatrix
 import fr.tholeb.standby.data.Accent
 import fr.tholeb.standby.data.AgendaEvent
@@ -65,6 +71,7 @@ data class StandbyUi(
     val now: ZonedDateTime,
     val settings: Settings,
     val night: Boolean = false,
+    val forecast: List<HourForecast> = emptyList(),
     val battery: Battery = Battery(0, charging = false),
     val alarm: ZonedDateTime? = null,
     val agenda: List<AgendaEvent> = emptyList(),
@@ -77,21 +84,50 @@ class StandbyActions(
     val change: (Settings.() -> Settings) -> Unit = {},
     val canReveal: (IncomingNotice) -> Boolean = { true },
     val dismissNotice: () -> Unit = {},
+    val dim: (Boolean) -> Unit = {},
 )
 
 @Composable
 fun StandbyScreen(ui: StandbyUi, actions: StandbyActions) {
     val red by animateFloatAsState(if (ui.night) 1f else 0f, tween(1_500), label = "night")
-    Box(Modifier.fillMaxSize().nightTint { red }.background(Color.Black)) {
+    var touches by remember { mutableIntStateOf(0) }
+    LaunchedEffect(touches) {
+        actions.dim(false)
+        delay(10.seconds)
+        actions.dim(true)
+    }
+    val empty by rememberUpdatedState(ui.emptyPages())
+    LaunchedEffect(touches) {
+        if (touches > 0) delay(30.seconds) // on top of the usual wait: someone is reading
+        while (true) {
+            delay(30.seconds)
+            actions.change { nextSlide(empty) }
+        }
+    }
+    Box(Modifier.fillMaxSize().onTouch { touches++ }.nightTint { red }.background(Color.Black)) {
         val pager = rememberEnumPagerState(Page.entries, ui.settings.page) { actions.change { copy(page = it) } }
         HorizontalPager(pager, Modifier.fillMaxSize()) { index ->
             when (Page.entries[index]) {
                 Page.Widgets -> WidgetsPage(ui, actions)
+                Page.Weather -> WeatherPage(ui.now, ui.forecast)
                 Page.Photos -> PhotosPage(ui)
                 Page.Clocks -> ClocksPage(ui, actions)
             }
         }
         ui.incoming?.let { NoticeOverlay(it, actions) }
+    }
+}
+
+private fun StandbyUi.emptyPages() = buildSet {
+    if (forecast.from(now.toInstant()).isEmpty()) add(Page.Weather)
+    if (photo == null) add(Page.Photos)
+}
+
+/** Sees every touch without taking it from the content. */
+private fun Modifier.onTouch(action: () -> Unit) = pointerInput(Unit) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        action()
     }
 }
 
@@ -106,11 +142,15 @@ private fun Modifier.nightTint(amount: () -> Float) = drawWithContent {
     }
 }
 
-/** A pager over [entries] that reports the page the user settles on, but not the one it starts with. */
+/** A pager over [entries] that follows [selected] and reports the page the user settles on, but not the one it starts with. */
 @Composable
 private fun <E> rememberEnumPagerState(entries: List<E>, selected: E, onSelect: (E) -> Unit): PagerState {
     val state = rememberPagerState(entries.indexOf(selected)) { entries.size }
     val select by rememberUpdatedState(onSelect)
+    LaunchedEffect(state, selected) {
+        val target = entries.indexOf(selected)
+        if (state.settledPage != target) state.animateScrollToPage(target)
+    }
     LaunchedEffect(state) { snapshotFlow { state.settledPage }.drop(1).collect { select(entries[it]) } }
     return state
 }

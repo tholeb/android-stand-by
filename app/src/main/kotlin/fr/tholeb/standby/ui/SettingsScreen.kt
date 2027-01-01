@@ -52,6 +52,7 @@ import fr.tholeb.standby.data.Settings
 enum class Access(val title: Int, val hint: Int) {
     Overlay(R.string.overlay, R.string.overlay_hint),
     Battery(R.string.battery_unrestricted, R.string.battery_unrestricted_hint),
+    Weather(R.string.weather, R.string.weather_hint),
     Calendar(R.string.calendar, R.string.calendar_hint),
     Notices(R.string.notices, R.string.notices_hint),
 }
@@ -91,6 +92,7 @@ fun SettingsScreen(settings: Settings, granted: Set<Access>, actions: SettingsAc
                     val count = settings.photos.size
                     val photos = if (count == 0) stringResource(R.string.photos_none) else pluralStringResource(R.plurals.photos_count, count, count)
                     SettingRow(stringResource(R.string.photos), photos, Modifier.clickable(onClick = actions.pickPhotos))
+                    AccessRow(Access.Weather, granted, actions)
                     AccessRow(Access.Calendar, granted, actions)
                     AccessRow(Access.Notices, granted, actions)
                 }

@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.tholeb.standby.data.Settings
 import fr.tholeb.standby.data.hasCalendarAccess
 import fr.tholeb.standby.data.hasNoticeAccess
+import fr.tholeb.standby.data.hasWeatherAccess
 import fr.tholeb.standby.ui.Access
 import fr.tholeb.standby.ui.SettingsActions
 import fr.tholeb.standby.ui.SettingsScreen
@@ -74,6 +75,7 @@ class SettingsActivity : ComponentActivity() {
             Access.Overlay -> startActivity(Intent(ACTION_MANAGE_OVERLAY_PERMISSION, self))
             Access.Battery -> startActivity(Intent(ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, self))
             Access.Notices -> startActivity(Intent(ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            Access.Weather -> askPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
             Access.Calendar -> askPermission.launch(Manifest.permission.READ_CALENDAR)
         }
     }
@@ -98,6 +100,7 @@ private fun Context.granted(): Set<Access> = Access.entries.filterTo(mutableSetO
         Access.Overlay -> canDrawOverlays(this)
         Access.Battery -> getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
         Access.Notices -> hasNoticeAccess()
+        Access.Weather -> hasWeatherAccess()
         Access.Calendar -> hasCalendarAccess()
     }
 }
