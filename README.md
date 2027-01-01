@@ -24,7 +24,8 @@ The app is in English and French.
 - **Google Home**: choose a Google Home widget in the settings. Its page opens by itself after the morning alarm
   (between 4:00 and noon), whether you snooze or stop it, and stays until you swipe away, for two hours at most.
 - **Swipe up or down**: change the widget (each stack moves on its own) or the clock style.
-- **Long press on a clock**: change the color. In the settings you can also make your own or draw one at random.
+- **Long press on a clock**: change the color. In the settings you can also make your own, draw one at random,
+  or get a new one each time StandBy appears.
 - **Notification**: touch once to read it, again to close it. While the phone is locked, only the app's name is shown.
 - **In the dark**: everything turns red and the brightness drops.
 

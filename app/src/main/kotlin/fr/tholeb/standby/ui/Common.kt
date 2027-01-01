@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -36,6 +37,7 @@ val Nunito = FontFamily(
 val Dim = Color(0xFF98989F)
 val Card = Color(0xFF161618)
 val Settings.color get() = Color(accent.argb ?: customColor)
+fun Settings.withCustom(color: Color) = copy(customColor = color.toArgb().toLong() and 0xFFFFFFFF)
 
 /** Nudges whatever stays on screen every minute, to spare the OLED panel. Backgrounds do not need it. */
 fun Modifier.burnInShift(now: ZonedDateTime): Modifier {

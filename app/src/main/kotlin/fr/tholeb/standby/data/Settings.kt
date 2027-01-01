@@ -10,10 +10,10 @@ enum class Page { Widgets, Weather, Photos, Clocks, Home }
 enum class ClockStyle { Digital, Analog, Solar, Float, World }
 enum class LeftWidget { Clock, Alarm, Battery }
 enum class RightWidget { Month, Agenda, Media }
-/** The colors on offer. [Custom] has none of its own, see [Settings.customColor]. */
+/** The colors on offer. [Custom] is [Settings.customColor], [EachStart] is drawn whenever StandBy appears. */
 enum class Accent(val argb: Long?) {
     Orange(0xFFFF9F0A), Rose(0xFFFF6482), Mint(0xFF66E0C2), Blue(0xFF64B5FF), Violet(0xFFB59BFF), White(0xFFF5F5F7),
-    Custom(null),
+    Custom(null), EachStart(null),
 }
 
 data class Settings(

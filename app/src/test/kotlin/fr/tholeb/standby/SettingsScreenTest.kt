@@ -79,6 +79,13 @@ class SettingsScreenTest {
         assertEquals(mine, settings.color)
     }
 
+    @Test fun `a color at each start needs no sliders`() {
+        press("Random at each start")
+        compose.waitForIdle()
+        assertEquals(Accent.EachStart, settings.accent)
+        compose.onNodeWithContentDescription("Hue").assertDoesNotExist()
+    }
+
     @Test fun `every color stands out on black`() {
         (0..359).forEach { hue -> assertTrue("$hue", (accentOf(hue.toFloat(), .75f).luminance() + .05f) / .05f >= 3f) }
     }

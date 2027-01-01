@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -186,19 +187,20 @@ private val Accent.label
         Accent.Violet -> R.string.accent_violet
         Accent.White -> R.string.accent_white
         Accent.Custom -> R.string.accent_custom
+        Accent.EachStart -> R.string.accent_each_start
     }
 
 @Composable
 private fun AccentRow(settings: Settings, change: (Settings.() -> Settings) -> Unit) {
-    fun customize(color: Color) = change { copy(accent = Accent.Custom, customColor = color.toArgb().toLong() and 0xFFFFFFFF) }
+    fun customize(color: Color) = change { copy(accent = Accent.Custom).withCustom(color) }
     Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.accent), style = MaterialTheme.typography.bodyLarge)
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-            (Accent.entries - Accent.Custom).forEach { accent ->
+            Accent.entries.filter { it.argb != null }.forEach { accent ->
                 Swatch(settings.copy(accent = accent).color, stringResource(accent.label), accent == settings.accent) { change { copy(accent = accent) } }
             }
         }
-        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+        FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
             FilterChip(
                 settings.accent == Accent.Custom,
                 { change { copy(accent = Accent.Custom) } },
@@ -206,6 +208,11 @@ private fun AccentRow(settings: Settings, change: (Settings.() -> Settings) -> U
                 leadingIcon = { Box(Modifier.size(18.dp).background(Color(settings.customColor), CircleShape)) },
             )
             AssistChip({ customize(randomAccent()) }, { Text(stringResource(R.string.accent_random)) })
+            FilterChip(
+                settings.accent == Accent.EachStart,
+                { change { copy(accent = Accent.EachStart) } },
+                { Text(stringResource(Accent.EachStart.label)) },
+            )
         }
         if (settings.accent == Accent.Custom) ColorSliders(settings.color, ::customize)
     }
@@ -230,7 +237,7 @@ private data class Tint(val hue: Float, val strength: Float) {
 /** A [hue] in degrees, from white at no [strength] to vivid. Always fully bright, as it is shown on black. */
 fun accentOf(hue: Float, strength: Float) = Color.hsv(hue, strength, 1f)
 
-private fun randomAccent() = accentOf(Random.nextFloat() * 360, MAX_STRENGTH * (.5f + Random.nextFloat() / 2))
+fun randomAccent() = accentOf(Random.nextFloat() * 360, MAX_STRENGTH * (.5f + Random.nextFloat() / 2))
 
 private fun tintOf(color: Color): Tint {
     val (hue, strength) = FloatArray(3).also { android.graphics.Color.colorToHSV(color.toArgb(), it) }
