@@ -1,6 +1,7 @@
 package fr.tholeb.standby.core
 
-enum class Phase { Waiting, Shown, Dismissed }
+/** Announced: about to appear, unless the user delays it. Snoozed: delayed, whatever happens to the phone meanwhile. */
+enum class Phase { Waiting, Announced, Snoozed, Shown, Dismissed }
 
 sealed interface SessionEvent {
     data class Power(val charging: Boolean) : SessionEvent
@@ -9,6 +10,11 @@ sealed interface SessionEvent {
     /** In use = screen on and unlocked. StandBy never interrupts a phone in use. */
     data class Usage(val inUse: Boolean) : SessionEvent
     data object ClosedByUser : SessionEvent
+
+    /** The announcement ran out, or the user did not want to wait for it. */
+    data object ShowNow : SessionEvent
+    data object Snooze : SessionEvent
+    data object SnoozeOver : SessionEvent
 }
 
 /** Decides when StandBy appears: charging, on its side, and not in use. */
@@ -22,14 +28,22 @@ data class Session(
         is SessionEvent.Power -> copy(charging = event.charging).settled()
         is SessionEvent.Orientation -> copy(landscape = event.landscape).settled()
         is SessionEvent.Usage -> copy(inUse = event.inUse).settled()
-        SessionEvent.ClosedByUser -> if (phase == Phase.Shown) copy(phase = Phase.Dismissed).settled() else this
+        SessionEvent.ShowNow -> move(Phase.Announced, Phase.Shown)
+        SessionEvent.Snooze -> move(Phase.Announced, Phase.Snoozed)
+        SessionEvent.SnoozeOver -> move(Phase.Snoozed, Phase.Waiting)
+        SessionEvent.ClosedByUser -> move(Phase.Shown, Phase.Dismissed)
     }
+
+    /** Events that arrive too late, once the phase has changed, do nothing. */
+    private fun move(from: Phase, to: Phase) = if (phase == from) copy(phase = to).settled() else this
 
     private fun settled() = copy(
         phase = when {
+            phase == Phase.Snoozed -> phase
             !charging || !landscape -> Phase.Waiting
-            phase == Phase.Waiting && !inUse -> Phase.Shown
-            phase == Phase.Dismissed && inUse -> Phase.Waiting
+            phase == Phase.Shown -> phase
+            inUse -> Phase.Waiting
+            phase == Phase.Waiting -> Phase.Announced
             else -> phase
         },
     )

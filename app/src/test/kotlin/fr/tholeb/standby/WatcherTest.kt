@@ -1,6 +1,9 @@
 package fr.tholeb.standby
 
+import android.app.AlarmManager
 import android.app.KeyguardManager
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Intent
 import android.hardware.Sensor
 import android.hardware.SensorManager
@@ -9,6 +12,8 @@ import android.os.Looper
 import android.os.PowerManager
 import fr.tholeb.standby.core.Phase
 import fr.tholeb.standby.watch.WatcherService
+import java.time.Duration
+import java.time.Instant
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -73,6 +78,50 @@ class WatcherTest {
     private fun onItsSide() = tilt(9.8f, 0f)
     private fun upright() = tilt(0f, 9.8f)
 
+    private fun pass(time: Duration) = shadowOf(Looper.getMainLooper()).idleFor(time)
+
+    private fun actions() = shadowOf(app.getSystemService(NotificationManager::class.java)).allNotifications
+        .flatMap { it.actions.orEmpty().toList() }.associateBy { it.title.toString() }
+
+    /** Taps a notification button, then lets the running service receive it, as Android would. */
+    private fun tap(button: String) {
+        actions().getValue(button).actionIntent.send()
+        service.withIntent(shadowOf(app).nextStartedService).startCommand(0, 0)
+        settle()
+    }
+
+    private fun putOnCharger() {
+        plug(BatteryManager.BATTERY_PLUGGED_AC)
+        onItsSide()
+    }
+
+    @Test fun `the notification can open it at once`() {
+        putOnCharger()
+        tap("Afficher")
+        assertEquals(StandbyActivity::class.java.name, opened())
+        assertEquals(emptySet<String>(), actions().keys)
+    }
+
+    @Test fun `the notification can delay it by ten minutes`() {
+        putOnCharger()
+        tap("Dans 10 min")
+        assertEquals(emptySet<String>(), actions().keys)
+        pass(Duration.ofSeconds(599))
+        assertNull(opened())
+        pass(Duration.ofSeconds(1))
+        assertEquals(setOf("Dans 10 min", "Afficher"), actions().keys)
+        pass(Duration.ofSeconds(10))
+        assertEquals(StandbyActivity::class.java.name, opened())
+    }
+
+    @Test fun `the notification leaves when the phone is picked up`() {
+        putOnCharger()
+        upright()
+        assertEquals(emptySet<String>(), actions().keys)
+        pass(Duration.ofSeconds(10))
+        assertNull(opened())
+    }
+
     private fun opened() = shadowOf(app).nextStartedActivity?.component?.className
 
     @Test fun `opens StandBy once charging on its side while locked`() {
@@ -80,6 +129,8 @@ class WatcherTest {
         upright()
         assertNull(opened())
         onItsSide()
+        assertNull(opened())
+        pass(Duration.ofSeconds(10))
         assertEquals(StandbyActivity::class.java.name, opened())
     }
 
@@ -89,6 +140,7 @@ class WatcherTest {
         onItsSide()
         assertNull(opened())
         lock()
+        pass(Duration.ofSeconds(10))
         assertEquals(StandbyActivity::class.java.name, opened())
     }
 
@@ -106,6 +158,7 @@ class WatcherTest {
     ).also {
         plug(BatteryManager.BATTERY_PLUGGED_AC)
         onItsSide()
+        pass(Duration.ofSeconds(10))
         it.setup()
         settle()
     }
@@ -130,6 +183,18 @@ class WatcherTest {
         screen(on = true, locked = true)
         activity.pause().stop().destroy()
         assertEquals(Phase.Dismissed, app.session.value.phase)
+    }
+
+    @Test fun `a ringing alarm covers it without closing it`() {
+        val activity = openAutomatically()
+        val alarms = app.getSystemService(AlarmManager::class.java)
+        val tap = PendingIntent.getActivity(app, 0, Intent(), PendingIntent.FLAG_IMMUTABLE)
+        alarms.setAlarmClock(AlarmManager.AlarmClockInfo(Instant.now().toEpochMilli() - 1_000, tap), tap)
+        app.sendBroadcast(Intent(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED))
+        screen(on = true, locked = true)
+        activity.pause().stop()
+        assertFalse(activity.get().isFinishing)
+        assertEquals(Phase.Shown, app.session.value.phase)
     }
 
     @Test fun `opened by hand, it does not need a charger`() {

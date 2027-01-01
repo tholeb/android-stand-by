@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.tholeb.standby.data.Settings
 import fr.tholeb.standby.data.hasCalendarAccess
 import fr.tholeb.standby.data.hasNoticeAccess
+import fr.tholeb.standby.data.hasWeatherAccess
 import fr.tholeb.standby.ui.Access
 import fr.tholeb.standby.ui.SettingsActions
 import fr.tholeb.standby.ui.SettingsScreen
@@ -37,14 +38,18 @@ class SettingsActivity : ComponentActivity() {
     private val askPermission = registerForActivityResult(RequestPermission()) { access = granted() }
     private val pickPhotos = registerForActivityResult(PickMultipleVisualMedia(MAX_PHOTOS), ::keepPhotos)
 
+    private val homeWidget by lazy { HomeWidgetPicker(this) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        homeWidget // registers for its result before the activity starts
         val actions = SettingsActions(
             start = { startActivity(StandbyActivity.manual(this)) },
             change = ::change,
             ask = ::ask,
             pickPhotos = { pickPhotos.launch(PickVisualMediaRequest(ImageOnly)) },
+            chooseHome = { homeWidget.choose() },
         )
         setContent {
             val settings by app.settings.state.collectAsStateWithLifecycle()
@@ -57,6 +62,13 @@ class SettingsActivity : ComponentActivity() {
         super.onResume()
         access = granted()
         WatcherService.sync(this)
+    }
+
+    @Deprecated("AppWidgetHost reports its configuration only this way")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        homeWidget.onConfigured(requestCode, resultCode)
     }
 
     private fun change(change: Settings.() -> Settings) {
@@ -74,6 +86,7 @@ class SettingsActivity : ComponentActivity() {
             Access.Overlay -> startActivity(Intent(ACTION_MANAGE_OVERLAY_PERMISSION, self))
             Access.Battery -> startActivity(Intent(ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, self))
             Access.Notices -> startActivity(Intent(ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            Access.Weather -> askPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
             Access.Calendar -> askPermission.launch(Manifest.permission.READ_CALENDAR)
         }
     }
@@ -98,6 +111,7 @@ private fun Context.granted(): Set<Access> = Access.entries.filterTo(mutableSetO
         Access.Overlay -> canDrawOverlays(this)
         Access.Battery -> getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
         Access.Notices -> hasNoticeAccess()
+        Access.Weather -> hasWeatherAccess()
         Access.Calendar -> hasCalendarAccess()
     }
 }

@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import fr.tholeb.standby.R
 import fr.tholeb.standby.core.burnInShift
-import fr.tholeb.standby.data.Accent
+import fr.tholeb.standby.data.Settings
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -35,7 +35,7 @@ val Nunito = FontFamily(
 
 val Dim = Color(0xFF98989F)
 val Card = Color(0xFF161618)
-val Accent.color get() = Color(argb)
+val Settings.color get() = Color(accent.argb ?: customColor)
 
 /** Nudges whatever stays on screen every minute, to spare the OLED panel. Backgrounds do not need it. */
 fun Modifier.burnInShift(now: ZonedDateTime): Modifier {

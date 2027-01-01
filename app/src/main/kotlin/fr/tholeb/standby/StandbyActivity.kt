@@ -10,8 +10,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.core.view.WindowCompat
@@ -23,18 +25,24 @@ import fr.tholeb.standby.core.NightMode
 import fr.tholeb.standby.core.Phase
 import fr.tholeb.standby.core.SessionEvent
 import fr.tholeb.standby.core.canReveal
+import fr.tholeb.standby.core.isAfterMorningAlarm
 import fr.tholeb.standby.core.isNight
 import fr.tholeb.standby.data.Battery
 import fr.tholeb.standby.data.agenda
 import fr.tholeb.standby.data.ambientLux
+import fr.tholeb.standby.data.Page
 import fr.tholeb.standby.data.battery
+import fr.tholeb.standby.data.forecast
 import fr.tholeb.standby.data.loadPhoto
 import fr.tholeb.standby.data.nextAlarm
 import fr.tholeb.standby.data.nowPlaying
 import fr.tholeb.standby.ui.StandbyActions
 import fr.tholeb.standby.ui.StandbyScreen
 import fr.tholeb.standby.ui.StandbyUi
+import java.time.Duration
+import java.time.Instant
 import java.time.ZonedDateTime
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -45,6 +53,8 @@ import kotlinx.coroutines.launch
 class StandbyActivity : ComponentActivity() {
     /** Opened by the watcher, which also closes it. Opened by hand, it stays until the user leaves. */
     private val automatic get() = intent.getBooleanExtra(AUTOMATIC, false)
+
+    private var dimmed by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,10 +77,20 @@ class StandbyActivity : ComponentActivity() {
         setIntent(intent)
     }
 
-    /** Covered while the screen is on means the user left; with the screen off it waits to be woken. */
+    override fun onStart() {
+        super.onStart()
+        app.widgetHost.startListening()
+    }
+
+    /**
+     * Covered while the screen is on means the user left, unless an alarm is ringing: then it stays underneath.
+     * With the screen off it waits to be woken.
+     */
     override fun onStop() {
         super.onStop()
-        if (getSystemService(PowerManager::class.java).isInteractive) finish()
+        app.widgetHost.stopListening()
+        val alarmRinging = app.lastAlarm()?.let { Duration.between(it, Instant.now()) < Duration.ofMinutes(1) } == true
+        if (getSystemService(PowerManager::class.java).isInteractive && !alarmRinging) finish()
     }
 
     override fun onDestroy() {
@@ -84,6 +104,7 @@ class StandbyActivity : ComponentActivity() {
             change = { change -> app.settings.update(change) },
             canReveal = { canReveal(it.notice, keyguard.isDeviceLocked) },
             dismissNotice = { app.incoming.value = null },
+            dim = { dimmed = it },
         )
     }
 
@@ -94,16 +115,19 @@ class StandbyActivity : ComponentActivity() {
         val now by live(ZonedDateTime.now()) { everySecond() }
         val battery by live(Battery(0, charging = false)) { battery() }
         val alarm by live(null) { nextAlarm() }
+        val forecast by live(emptyList()) { forecast() }
         val agenda by live(emptyList()) { agenda() }
         val media by live(null) { nowPlaying() }
         val night by live(settings.night == NightMode.Always, settings.night) { night(settings.night) }
-        val photo by photo(settings.photos, now.toEpochSecond() / PHOTO_SECONDS)
-        LaunchedEffect(night) {
+        val photo by photo(settings.photos, settings.page == Page.Photos)
+        val widget = remember(settings.homeWidget) { settings.homeWidget?.let(::homePage) }
+        val home = widget.takeIf { isAfterMorningAlarm(app.lastAlarm(), now) }
+        LaunchedEffect(night, dimmed) {
             window.attributes = window.attributes.apply {
-                screenBrightness = if (night) NIGHT_BRIGHTNESS else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                screenBrightness = if (night || dimmed) LOWEST_BRIGHTNESS else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
             }
         }
-        return StandbyUi(now, settings, night, battery, alarm, agenda, media, photo, incoming)
+        return StandbyUi(now, settings, night, forecast, battery, alarm, agenda, media, photo, home, incoming)
     }
 
     @Composable
@@ -113,19 +137,25 @@ class StandbyActivity : ComponentActivity() {
     private fun night(mode: NightMode): Flow<Boolean> =
         ambientLux().runningFold(mode == NightMode.Always) { previous, lux -> isNight(mode, lux, previous) }
 
-    /** Keeps the current photo on screen until the next one is decoded. */
+    /** A new photo every 30 seconds while they are on screen, and the next one decoded ahead for the next visit. */
     @Composable
-    private fun photo(uris: List<String>, turn: Long) = remember { mutableStateOf<ImageBitmap?>(null) }.also {
-        LaunchedEffect(uris, turn) {
+    private fun photo(uris: List<String>, onScreen: Boolean): State<ImageBitmap?> {
+        val photo = remember(uris) { mutableStateOf<ImageBitmap?>(null) }
+        val upcoming = remember(uris) { uris.shuffled().let { generateSequence { it }.flatten().iterator() } }
+        LaunchedEffect(uris, onScreen) {
+            if (uris.isEmpty()) return@LaunchedEffect
             val longSide = resources.displayMetrics.run { maxOf(widthPixels, heightPixels) }
-            it.value = uris.getOrNull(turn.mod(uris.size.coerceAtLeast(1)))?.let { uri -> loadPhoto(uri, longSide) }
+            do {
+                if (photo.value != null) delay(if (onScreen) 30.seconds else 2.seconds) // 2 s: let the page slide away
+                photo.value = loadPhoto(upcoming.next(), longSide) ?: photo.value
+            } while (onScreen)
         }
+        return photo
     }
 
     companion object {
         private const val AUTOMATIC = "automatic"
-        private const val PHOTO_SECONDS = 30
-        private const val NIGHT_BRIGHTNESS = .02f
+        private const val LOWEST_BRIGHTNESS = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_OFF
 
         fun automatic(context: Context): Intent = manual(context).putExtra(AUTOMATIC, true)
 

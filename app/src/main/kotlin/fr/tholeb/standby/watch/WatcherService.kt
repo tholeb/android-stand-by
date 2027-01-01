@@ -25,19 +25,23 @@ import fr.tholeb.standby.core.isLandscape
 import fr.tholeb.standby.data.battery
 import fr.tholeb.standby.data.broadcasts
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 
 /** Feeds the sensors into the session and opens StandBy when the session says so. */
 class WatcherService : Service() {
     private val scope = MainScope()
     private val power by lazy { getSystemService(PowerManager::class.java) }
-    private val wakeLock by lazy { power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "StandBy:watch") }
+    private val wakeLock by lazy { power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "StandBy:watch").apply { setReferenceCounted(false) } }
     private val orientation by lazy {
         object : OrientationEventListener(this) {
             override fun onOrientationChanged(degrees: Int) =
@@ -47,20 +51,48 @@ class WatcherService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        ServiceCompat.startForeground(this, 1, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        ServiceCompat.startForeground(this, WATCHER_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         battery().map { it.charging }.distinctUntilChanged().onEach(::onCharging).launchIn(scope)
         phoneInUse().onEach { app.dispatch(SessionEvent.Usage(it)) }.launchIn(scope)
-        app.session.map { it.phase }.distinctUntilChanged()
-            .onEach { if (it == Phase.Shown && Settings.canDrawOverlays(this)) startActivity(StandbyActivity.automatic(this)) }
-            .launchIn(scope)
+        scope.launch { app.session.map { it.phase }.distinctUntilChanged().collectLatest(::enter) }
     }
+
+    /** Cancelled as soon as the phase changes, which takes the announcement down. */
+    private suspend fun enter(phase: Phase) {
+        when (phase) {
+            Phase.Announced -> announced {
+                delay(10.seconds)
+                app.dispatch(SessionEvent.ShowNow)
+            }
+            Phase.Snoozed -> {
+                stayAwake()
+                delay(SNOOZE)
+                app.dispatch(SessionEvent.SnoozeOver)
+            }
+            Phase.Shown -> if (Settings.canDrawOverlays(this)) startActivity(StandbyActivity.automatic(this))
+            Phase.Waiting, Phase.Dismissed -> Unit
+        }
+    }
+
+    private suspend fun announced(block: suspend () -> Unit) {
+        stayAwake()
+        val notifications = getSystemService(NotificationManager::class.java)
+        notifications.notify(ANNOUNCEMENT_ID, announcement())
+        try {
+            block()
+        } finally {
+            notifications.cancel(ANNOUNCEMENT_ID)
+        }
+    }
+
+    /** Timers stop while the CPU sleeps. Each call restarts the limit, which outlasts [SNOOZE]. */
+    private fun stayAwake() = wakeLock.acquire((SNOOZE + 1.minutes).inWholeMilliseconds)
 
     /** The accelerometer only runs on the charger, so an unplugged phone pays nothing. */
     private fun onCharging(charging: Boolean) {
         if (charging) {
             orientation.enable()
-            // Long enough to set the phone on its stand with the screen already off.
-            wakeLock.acquire(10.minutes.inWholeMilliseconds)
+            stayAwake() // to notice the phone being set on its stand with the screen already off
         } else {
             stopSensing()
         }
@@ -90,7 +122,33 @@ class WatcherService : Service() {
             .build()
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int) = START_STICKY
+    /** Silent, but important enough to pop up on the lock screen. Ongoing, so that [NoticeListener] leaves it alone. */
+    private fun announcement(): Notification {
+        val channel = NotificationChannel("announce", getString(R.string.announce_channel), NotificationManager.IMPORTANCE_HIGH)
+            .apply { setSound(null, null) }
+        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        return Notification.Builder(this, channel.id)
+            .setSmallIcon(R.drawable.ic_bolt)
+            .setContentTitle(getString(R.string.announce_title))
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setOngoing(true)
+            .addAction(button(R.string.announce_now, ACTION_SHOW))
+            .addAction(button(R.string.announce_later, ACTION_SNOOZE))
+            .build()
+    }
+
+    private fun button(title: Int, action: String): Notification.Action {
+        val intent = Intent(this, WatcherService::class.java).setAction(action)
+        return Notification.Action.Builder(null, getString(title), PendingIntent.getService(this, 0, intent, PendingIntent.FLAG_IMMUTABLE)).build()
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_SHOW -> app.dispatch(SessionEvent.ShowNow)
+            ACTION_SNOOZE -> app.dispatch(SessionEvent.Snooze)
+        }
+        return START_STICKY
+    }
 
     override fun onDestroy() {
         scope.cancel()
@@ -102,6 +160,12 @@ class WatcherService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
+        private const val WATCHER_ID = 1
+        private const val ANNOUNCEMENT_ID = 2
+        private const val ACTION_SHOW = "show"
+        private const val ACTION_SNOOZE = "snooze"
+        private val SNOOZE = 10.minutes
+
         /** Starts or stops the service to match the setting. Safe to call repeatedly. */
         fun sync(context: Context) {
             val intent = Intent(context, WatcherService::class.java)

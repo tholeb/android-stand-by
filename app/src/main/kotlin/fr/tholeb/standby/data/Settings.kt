@@ -6,12 +6,14 @@ import fr.tholeb.standby.core.NightMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-enum class Page { Widgets, Photos, Clocks }
+enum class Page { Widgets, Weather, Photos, Clocks, Home }
 enum class ClockStyle { Digital, Analog, Solar, Float, World }
 enum class LeftWidget { Clock, Alarm, Battery }
 enum class RightWidget { Month, Agenda, Media }
-enum class Accent(val argb: Long) {
+/** The colors on offer. [Custom] has none of its own, see [Settings.customColor]. */
+enum class Accent(val argb: Long?) {
     Orange(0xFFFF9F0A), Rose(0xFFFF6482), Mint(0xFF66E0C2), Blue(0xFF64B5FF), Violet(0xFFB59BFF), White(0xFFF5F5F7),
+    Custom(null),
 }
 
 data class Settings(
@@ -23,7 +25,25 @@ data class Settings(
     val left: LeftWidget = LeftWidget.Clock,
     val right: RightWidget = RightWidget.Month,
     val photos: List<String> = emptyList(),
-)
+    /** The hosted Google Home widget, or null. */
+    val homeWidget: Int? = null,
+    /** What [Accent.Custom] stands for, kept while another accent is in use. */
+    val customColor: Long = 0xFFB8F04A,
+) {
+    /**
+     * The next slide of the tour: every pair of widgets, then each page that is not in [empty].
+     * It stops at the home page, which is only there when it matters.
+     */
+    fun nextSlide(empty: Set<Page>): Settings {
+        if (page == Page.Home && Page.Home !in empty) return this
+        if (page == Page.Widgets && left != LeftWidget.entries.last()) return widgets(left.ordinal + 1)
+        val next = (1..Page.entries.size).map { Page.entries[(page.ordinal + it) % Page.entries.size] }.first { it !in empty }
+        return if (next == Page.Widgets) widgets(0) else copy(page = next)
+    }
+
+    private fun widgets(pair: Int) =
+        copy(page = Page.Widgets, left = LeftWidget.entries[pair], right = RightWidget.entries[pair])
+}
 
 /** The only reader and writer of the preferences file. */
 class SettingsStore(context: Context) {
@@ -40,6 +60,8 @@ class SettingsStore(context: Context) {
             listOf(new.night, new.accent, new.page, new.clock, new.left, new.right).forEach {
                 putString(it.declaringJavaClass.simpleName, it.name)
             }
+            if (new.homeWidget == null) remove("homeWidget") else putInt("homeWidget", new.homeWidget)
+            putLong("customColor", new.customColor)
             putString("photos", new.photos.joinToString("\n"))
         }
     }
@@ -55,6 +77,8 @@ class SettingsStore(context: Context) {
             left = stored(default.left),
             right = stored(default.right),
             photos = prefs.getString("photos", "").orEmpty().lines().filter(String::isNotEmpty),
+            homeWidget = prefs.getInt("homeWidget", 0).takeIf { it != 0 },
+            customColor = prefs.getLong("customColor", default.customColor),
         )
     }
 

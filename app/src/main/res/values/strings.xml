@@ -16,6 +16,10 @@
     <string name="night_always">Toujours</string>
     <string name="night_never">Jamais</string>
     <string name="accent">Couleur</string>
+    <string name="accent_custom">Personnaliser</string>
+    <string name="accent_random">Aléatoire</string>
+    <string name="accent_hue">Teinte</string>
+    <string name="accent_strength">Intensité</string>
 
     <string name="section_content">Contenu</string>
     <string name="photos">Photos</string>
@@ -24,6 +28,12 @@
         <item quantity="one">%d photo</item>
         <item quantity="other">%d photos</item>
     </plurals>
+    <string name="home">Google Home</string>
+    <string name="home_hint">Une page pour ta maison, après l’alarme du matin</string>
+    <string name="home_added">Affiché pendant 2 h après l’alarme du matin</string>
+    <string name="home_remove">Ne pas afficher</string>
+    <string name="weather">Météo</string>
+    <string name="weather_hint">Envoie ta position approximative à Open-Meteo.com</string>
     <string name="calendar">Agenda</string>
     <string name="calendar_hint">Affiche les prochains événements</string>
     <string name="notices">Notifications et musique</string>
@@ -33,12 +43,25 @@
     <string name="watcher_channel">Détection du chargeur</string>
     <string name="watcher_title">StandBy est prêt</string>
 
+    <string name="announce_channel">Annonce avant affichage</string>
+    <string name="announce_title">StandBy s’affiche dans 10 secondes</string>
+    <string name="announce_now">Afficher</string>
+    <string name="announce_later">Dans 10 min</string>
+
     <string name="widget_alarm_none">Aucune alarme</string>
     <string name="widget_battery">Batterie</string>
     <string name="widget_battery_charging">En charge</string>
     <string name="widget_agenda_none">Rien de prévu</string>
     <string name="widget_all_day">Toute la journée</string>
     <string name="widget_media_none">Aucune lecture en cours</string>
+    <string name="weather_none">Météo indisponible. Autorise-la dans l’appli StandBy</string>
+    <string name="sky_clear">Dégagé</string>
+    <string name="sky_partly_cloudy">Éclaircies</string>
+    <string name="sky_cloudy">Nuageux</string>
+    <string name="sky_fog">Brouillard</string>
+    <string name="sky_rain">Pluie</string>
+    <string name="sky_snow">Neige</string>
+    <string name="sky_storm">Orage</string>
     <string name="photos_empty">Choisis des photos dans l’appli StandBy</string>
     <string name="previous">Précédent</string>
     <string name="play">Lecture</string>

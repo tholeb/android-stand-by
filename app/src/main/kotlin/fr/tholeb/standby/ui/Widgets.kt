@@ -53,7 +53,7 @@ import java.util.Locale
 
 @Composable
 fun WidgetsPage(ui: StandbyUi, actions: StandbyActions) {
-    val accent = ui.settings.accent.color
+    val accent = ui.settings.color
     Row(Modifier.fillMaxSize().burnInShift(ui.now).padding(20.dp), Arrangement.spacedBy(16.dp)) {
         Stack(ui.settings.left, { actions.change { copy(left = it) } }, Modifier.weight(1f)) { widget, unit ->
             when (widget) {
