@@ -143,6 +143,7 @@ class StandbyActivity : ComponentActivity() {
         // The home page is for the time after the alarm: the sun leaves it the screen.
         val sunrise = now.toInstant().takeIf { settings.sunrise && it > noSunriseBefore }
             ?.let { sunrise(it, alarm?.toInstant(), app.lastAlarm().takeIf { home == null }) }
+        val timers by app.timers.collectAsStateWithLifecycle()
         val night = dark && sunrise == null
         LaunchedEffect(night, dimmed, suited, settings.brightness, sunrise) {
             window.attributes = window.attributes.apply {
@@ -155,7 +156,7 @@ class StandbyActivity : ComponentActivity() {
             }
         }
         val shown = if (settings.accent == Accent.EachStart) settings.withCustom(drawn) else settings
-        return StandbyUi(now, shown, night, weather, battery, alarm, agenda, media, photo, home, incoming, sunrise)
+        return StandbyUi(now, shown, night, weather, battery, alarm, agenda, media, photo, home, incoming, sunrise, timers.values.toList())
     }
 
     @Composable

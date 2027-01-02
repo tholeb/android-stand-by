@@ -56,7 +56,8 @@
     <string name="weather_hint">Sends your approximate location to Open-Meteo.com</string>
     <string name="calendar">Calendar</string>
     <string name="calendar_hint">Shows your upcoming events</string>
-    <string name="notices">Notifications and music</string>
+    <string name="timers">Timers</string>
+    <string name="notices">Notifications, music and timers</string>
     <string name="notices_hint">Content stays hidden while the phone is locked</string>
     <string name="granted">Allowed</string>
 

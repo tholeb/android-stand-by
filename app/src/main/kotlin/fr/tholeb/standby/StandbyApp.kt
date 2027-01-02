@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetHost
 import android.content.Context
 import androidx.compose.ui.graphics.ImageBitmap
 import fr.tholeb.standby.core.AlarmWatch
+import fr.tholeb.standby.core.Countdown
 import fr.tholeb.standby.core.Notice
 import fr.tholeb.standby.core.Session
 import fr.tholeb.standby.core.SessionEvent
@@ -40,6 +41,8 @@ class StandbyApp : Application() {
         nextAlarm().onEach { next -> alarms.update { it.on(next?.toInstant(), Instant.now()) } }.launchIn(MainScope())
     }
 
+    /** The timers of the phone's clock app, by notification. */
+    val timers = MutableStateFlow<Map<String, Countdown>>(emptyMap())
     val incoming = MutableStateFlow<IncomingNotice?>(null)
 }
 

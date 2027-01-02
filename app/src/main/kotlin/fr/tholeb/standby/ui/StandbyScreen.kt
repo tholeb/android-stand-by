@@ -51,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import fr.tholeb.standby.core.Countdown
 import fr.tholeb.standby.IncomingNotice
 import fr.tholeb.standby.R
 import fr.tholeb.standby.core.Weather
@@ -84,6 +85,8 @@ data class StandbyUi(
     val incoming: IncomingNotice? = null,
     /** How far the sun has risen before the alarm, from 0 to 1, or null. */
     val sunrise: Float? = null,
+    /** Running or paused in the phone's clock app. */
+    val timers: List<Countdown> = emptyList(),
 )
 
 class StandbyActions(
@@ -128,6 +131,7 @@ fun StandbyScreen(ui: StandbyUi, actions: StandbyActions) {
                 Page.Clocks -> ClocksPage(ui, actions)
             }
         }
+        PhoneTimers(ui.now, ui.timers, ui.settings.color, Modifier.align(Alignment.TopEnd).burnInShift(ui.now).padding(16.dp))
         ui.sunrise?.let { Sunrise(it, ui.now, ui.alarm, actions.endSunrise) }
         ui.incoming?.let { NoticeOverlay(it, actions) }
     }

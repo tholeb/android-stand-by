@@ -34,6 +34,7 @@ The app is in English and French.
 - **Swipe up or down**: change the widget (each stack moves on its own) or the clock style.
 - **Long press on a clock**: change the color. In the settings you can also make your own, draw one at random,
   or get a new one each time StandBy appears.
+- **Timers** running in the phone's clock app show in the corner of every page, once notifications are allowed.
 - **Notification**: touch once to read it, again to close it. While the phone is locked, only the app's name is shown.
 - **In the dark**: everything turns red and the brightness drops.
 
@@ -53,7 +54,7 @@ The app follows the phone's language. To choose another: Android settings › Ap
 4. If Android refuses an access ("restricted setting"): App info › ⋮ › **Allow restricted settings**.
 5. Later, the settings tell you when a new version is out. **Download** gets it through your browser; open the file to install it.
 
-Weather, calendar, notifications and music are optional. Once allowed, the weather
+Weather, calendar, notifications, music and timers are optional. Once allowed, the weather
 sends your location, rounded to about 10 km, to [Open-Meteo](https://open-meteo.com/) (data under CC BY 4.0). Opening the settings asks GitHub
 for the latest version. Nothing else uses the Internet.
 
