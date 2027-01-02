@@ -10,9 +10,10 @@ The app is in English and French.
 | ![Digital clock](docs/screenshots/clock-digital.png) | ![Analog clock](docs/screenshots/clock-analog.png) |
 | ![Solar](docs/screenshots/clock-solar.png) | ![Float](docs/screenshots/clock-float.png) |
 | ![World](docs/screenshots/clock-world.png) | ![Photos](docs/screenshots/photo.png) |
-| ![Weather](docs/screenshots/weather.png) | ![Settings](docs/screenshots/settings.png) |
-| ![Battery and music](docs/screenshots/widgets-battery-media.png) | ![Alarm and calendar](docs/screenshots/widgets-alarm-agenda.png) |
-| ![Custom color](docs/screenshots/settings-color.png) | ![Every sky](docs/screenshots/weather-skies.png) |
+| ![Weather](docs/screenshots/weather.png) | ![Alarm and calendar](docs/screenshots/widgets-alarm-agenda.png) |
+| ![Battery and music](docs/screenshots/widgets-battery-media.png) | |
+| ![Custom color](docs/screenshots/settings-color.png) | ![Settings](docs/screenshots/settings.png) |
+| ![Every sky](docs/screenshots/weather-skies.png) | |
 
 ## Usage
 
