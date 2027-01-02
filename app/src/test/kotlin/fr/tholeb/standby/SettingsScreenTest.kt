@@ -15,7 +15,9 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import fr.tholeb.standby.core.Update
 import fr.tholeb.standby.data.Accent
+import fr.tholeb.standby.data.Page
 import fr.tholeb.standby.data.Settings
+import fr.tholeb.standby.data.SlideTime
 import fr.tholeb.standby.ui.SettingsActions
 import fr.tholeb.standby.ui.SettingsScreen
 import fr.tholeb.standby.ui.accentOf
@@ -72,6 +74,15 @@ class SettingsScreenTest {
     @Test fun `random gives another color each time`() {
         val colors = List(5) { press("Random"); compose.waitForIdle(); settings.color }
         assertEquals(5, colors.distinct().size)
+    }
+
+    @Test fun `pages are turned off and on`() {
+        press("Clocks")
+        assertEquals(setOf(Page.Clocks), settings.hidden)
+        press("Clocks")
+        assertEquals(emptySet<Page>(), settings.hidden)
+        press("1 min")
+        assertEquals(SlideTime.OneMinute, settings.slideTime)
     }
 
     @Test fun `the brightness slider is kept`() {

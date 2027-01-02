@@ -32,6 +32,14 @@
     <string name="accent_strength">Strength</string>
 
     <string name="section_content">Content</string>
+    <string name="slides">Pages to show</string>
+    <string name="page_widgets">Widgets</string>
+    <string name="page_clocks">Clocks</string>
+    <string name="slide_time">Each one stays for</string>
+    <string name="slide_time_quarter">15 s</string>
+    <string name="slide_time_half">30 s</string>
+    <string name="slide_time_one">1 min</string>
+    <string name="slide_time_five">5 min</string>
     <string name="photos">Photos</string>
     <string name="photos_none">No photos chosen</string>
     <plurals name="photos_count">

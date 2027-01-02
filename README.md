@@ -19,7 +19,8 @@ The app is in English and French.
 
 - **Before it shows**, StandBy tells you with a silent notification: "Show" opens it right away,
   "In 10 min" puts it off. If you do nothing, it opens after 10 seconds.
-- **Everything moves by itself** every 30 seconds: widgets, weather, photos, clock. Touching the screen pauses it for a minute.
+- **Everything moves by itself**: widgets, weather, photos, clock. Choose in the settings which pages
+  to show, and for how long each stays. Touching the screen keeps the current one 30 seconds longer.
 - **Brightness follows the light of the room**, from the minimum in the dark to full in bright daylight, whatever the phone's own setting.
   A slider in the settings makes it up to three times brighter or dimmer.
   In a dim room, touching the screen brings back the phone's setting for 10 seconds, except in night mode.

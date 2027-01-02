@@ -11,6 +11,7 @@ import fr.tholeb.standby.data.LeftWidget
 import fr.tholeb.standby.data.Page
 import fr.tholeb.standby.data.RightWidget
 import fr.tholeb.standby.data.Settings
+import fr.tholeb.standby.data.SlideTime
 import fr.tholeb.standby.data.SettingsStore
 import fr.tholeb.standby.data.eventStart
 import fr.tholeb.standby.data.forecastUrl
@@ -37,6 +38,8 @@ class DataTest {
             homeWidget = 42,
             customColor = 0xFF123456,
             brightness = -.5f,
+            hidden = setOf(Page.Photos, Page.Widgets),
+            slideTime = SlideTime.FiveMinutes,
         )
         SettingsStore(context).update { custom }
         assertEquals(custom, SettingsStore(context).state.value)
@@ -65,6 +68,23 @@ class DataTest {
     @Test fun `the tour skips pages with nothing to show`() {
         val last = Settings(left = LeftWidget.Battery, right = RightWidget.Month)
         assertEquals(Page.Clocks, last.nextSlide(setOf(Page.Weather, Page.Photos, Page.Home)).page)
+    }
+
+    @Test fun `the tour skips the pages turned off`() {
+        val slides = tour(Settings(page = Page.Clocks, hidden = setOf(Page.Widgets, Page.Photos)), 3, empty = setOf(Page.Home))
+        assertEquals(listOf(Page.Clocks, Page.Weather, Page.Clocks, Page.Weather), slides.map { it.page })
+    }
+
+    @Test fun `with a single page the tour stays there, even if it is empty`() {
+        val weather = Settings(page = Page.Weather, hidden = setOf(Page.Widgets, Page.Photos, Page.Clocks))
+        assertEquals(weather, weather.nextSlide(setOf(Page.Home)))
+        assertEquals(weather, weather.nextSlide(setOf(Page.Home, Page.Weather)))
+    }
+
+    @Test fun `the last page cannot be turned off`() {
+        val one = listOf(Page.Widgets, Page.Weather, Page.Photos, Page.Clocks).fold(Settings()) { settings, page -> settings.toggled(page) }
+        assertEquals(listOf(Page.Clocks), one.slides)
+        assertEquals(listOf(Page.Weather, Page.Clocks), one.toggled(Page.Weather).slides)
     }
 
     @Test fun `reads an Open-Meteo answer and ignores the hours without data`() {

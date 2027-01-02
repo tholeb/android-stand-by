@@ -25,6 +25,7 @@ import fr.tholeb.standby.data.MediaAction
 import fr.tholeb.standby.data.Page
 import fr.tholeb.standby.data.RightWidget
 import fr.tholeb.standby.data.Settings
+import fr.tholeb.standby.data.SlideTime
 import fr.tholeb.standby.ui.StandbyActions
 import fr.tholeb.standby.ui.StandbyScreen
 import fr.tholeb.standby.ui.StandbyUi
@@ -98,6 +99,21 @@ class StandbyScreenTest {
         assertFalse(dimmed)
         wait(11)
         assertTrue(dimmed)
+    }
+
+    @Test fun `a page turned off cannot be swiped to`() {
+        show(sampleUi(Settings(hidden = setOf(Page.Weather, Page.Photos))))
+        compose.onRoot().performTouchInput { swipeLeft() }
+        compose.waitForIdle()
+        assertEquals(Page.Clocks, ui.settings.page)
+    }
+
+    @Test fun `a slide stays as long as chosen`() {
+        show(sampleUi(Settings(slideTime = SlideTime.OneMinute)))
+        wait(55)
+        assertEquals(RightWidget.Month, ui.settings.right)
+        wait(7)
+        assertEquals(RightWidget.Agenda, ui.settings.right)
     }
 
     private val home = @Composable { BasicText("Lights") }

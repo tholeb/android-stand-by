@@ -78,7 +78,7 @@ class ScreenshotTest {
     @Test fun notice() = standby("notice", sampleUi().copy(incoming = sampleNotice()))
 
     @Test
-    @Config(qualifiers = "en-rGB-w384dp-h1100dp-port-night-xhdpi")
+    @Config(qualifiers = "en-rGB-w384dp-h1800dp-port-night-xhdpi")
     fun settings() = shoot("settings") {
         SettingsScreen(Settings(autoStart = true), setOf(Access.Overlay, Access.Battery), SettingsActions())
     }

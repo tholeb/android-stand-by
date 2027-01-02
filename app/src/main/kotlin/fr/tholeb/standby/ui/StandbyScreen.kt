@@ -100,15 +100,15 @@ fun StandbyScreen(ui: StandbyUi, actions: StandbyActions) {
         actions.dim(true)
     }
     val empty by rememberUpdatedState(ui.emptyPages())
-    LaunchedEffect(touches) {
+    LaunchedEffect(touches, ui.settings.slideTime) {
         if (touches > 0) delay(30.seconds) // on top of the usual wait: someone is reading
         while (true) {
-            delay(30.seconds)
+            delay(ui.settings.slideTime.seconds.seconds)
             actions.change { nextSlide(empty) }
         }
     }
     Box(Modifier.fillMaxSize().onTouch { touches++ }.nightTint { red }.background(Color.Black)) {
-        val pages = if (ui.home == null) Page.entries - Page.Home else Page.entries
+        val pages = ui.settings.slides + listOfNotNull(Page.Home.takeIf { ui.home != null })
         LaunchedEffect(pages) { if (Page.Home in pages) actions.change { copy(page = Page.Home) } }
         // Keyed, because a pager cannot lose the page it is on.
         val pager = key(pages) {
