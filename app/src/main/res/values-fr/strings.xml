@@ -83,4 +83,12 @@
     <string name="city_london">Londres</string>
     <string name="city_tokyo">Tokyo</string>
     <string name="city_sydney">Sydney</string>
+
+    <string name="version">Version %1$s</string>
+    <string name="update_checking">Recherche de mises à jour…</string>
+    <string name="update_none">À jour</string>
+    <string name="update_unreachable">Impossible de chercher les mises à jour. Touche pour réessayer</string>
+    <string name="update_available">La version %1$s est disponible</string>
+    <string name="update_hint">S’ouvre dans ton navigateur. Tes réglages sont conservés</string>
+    <string name="update_download">Télécharger</string>
 </resources>

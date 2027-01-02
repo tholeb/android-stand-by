@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import fr.tholeb.standby.core.Update
 import fr.tholeb.standby.data.Accent
 import fr.tholeb.standby.data.Settings
 import fr.tholeb.standby.ui.SettingsActions
@@ -33,9 +34,16 @@ import org.robolectric.annotation.Config
 class SettingsScreenTest {
     @get:Rule val compose = createComposeRule()
     private var settings by mutableStateOf(Settings())
+    private var update by mutableStateOf<Update>(Update.UpToDate)
+    private var downloaded: String? = null
 
     @Before fun show() = compose.setContent {
-        SettingsScreen(settings, emptySet(), SettingsActions(change = { settings = settings.it() }))
+        val actions = SettingsActions(
+            change = { settings = settings.it() },
+            checkUpdate = { update = Update.Checking },
+            download = { downloaded = it },
+        )
+        SettingsScreen(settings, emptySet(), actions, "1.0.0", update)
     }
 
     private fun press(button: String) = compose.onNodeWithText(button).performScrollTo().performClick()
@@ -43,6 +51,22 @@ class SettingsScreenTest {
         compose.onNodeWithContentDescription(name).performScrollTo()
             .performSemanticsAction(SemanticsActions.SetProgress) { it(to) }
         compose.waitForIdle()
+    }
+
+    @Test fun `a new version is offered at the top`() {
+        compose.onNodeWithText("Download").assertDoesNotExist()
+        update = Update.Available("1.1.0", "https://example.com/new.apk")
+        compose.onNodeWithText("Version 1.1.0 is available").assertIsDisplayed()
+        compose.onNodeWithText("Download").assertIsDisplayed().performClick()
+        assertEquals("https://example.com/new.apk", downloaded)
+    }
+
+    @Test fun `the installed version says how it stands, and checks again when touched`() {
+        compose.onNodeWithText("Version 1.0.0").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Up to date").assertIsDisplayed()
+        update = Update.Unreachable
+        press("Couldn’t check for updates. Touch to try again")
+        compose.onNodeWithText("Checking for updates…").assertIsDisplayed()
     }
 
     @Test fun `random gives another color each time`() {

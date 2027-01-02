@@ -45,9 +45,11 @@ The app follows the phone's language. To choose another: Android settings › Ap
 2. Install the APK, open StandBy and turn on **Show automatically**.
 3. Allow **Appear on top** and **Unrestricted battery use**.
 4. If Android refuses an access ("restricted setting"): App info › ⋮ › **Allow restricted settings**.
+5. Later, the settings tell you when a new version is out. **Download** gets it through your browser; open the file to install it.
 
-Weather, calendar, notifications and music are optional. Only the weather uses the Internet: once allowed,
-it sends your location, rounded to about 10 km, to [Open-Meteo](https://open-meteo.com/) (data under CC BY 4.0). Nothing else leaves the phone.
+Weather, calendar, notifications and music are optional. Once allowed, the weather
+sends your location, rounded to about 10 km, to [Open-Meteo](https://open-meteo.com/) (data under CC BY 4.0). Opening the settings asks GitHub
+for the latest version. Nothing else uses the Internet.
 
 ## Development
 

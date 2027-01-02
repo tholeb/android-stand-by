@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.github.takahirom.roborazzi.captureRoboImage
 import fr.tholeb.standby.core.Sky
+import fr.tholeb.standby.core.Update
 import fr.tholeb.standby.core.Weather
 import fr.tholeb.standby.core.WeatherGap
 import fr.tholeb.standby.data.Accent
@@ -80,6 +81,13 @@ class ScreenshotTest {
     @Config(qualifiers = "en-rGB-w384dp-h1100dp-port-night-xhdpi")
     fun settings() = shoot("settings") {
         SettingsScreen(Settings(autoStart = true), setOf(Access.Overlay, Access.Battery), SettingsActions())
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w384dp-h640dp-port-night-xhdpi")
+    fun update() = shoot("settings-update") {
+        val update = Update.Available("1.1.0", "")
+        SettingsScreen(Settings(autoStart = true), setOf(Access.Overlay, Access.Battery), SettingsActions(), "1.0.0", update)
     }
 
     @Test

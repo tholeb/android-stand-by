@@ -23,17 +23,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import fr.tholeb.standby.core.Update
 import fr.tholeb.standby.data.Settings
+import fr.tholeb.standby.data.checkUpdate
 import fr.tholeb.standby.data.hasCalendarAccess
 import fr.tholeb.standby.data.hasNoticeAccess
 import fr.tholeb.standby.data.hasWeatherAccess
+import fr.tholeb.standby.data.installedVersion
 import fr.tholeb.standby.ui.Access
 import fr.tholeb.standby.ui.SettingsActions
 import fr.tholeb.standby.ui.SettingsScreen
 import fr.tholeb.standby.watch.WatcherService
+import kotlinx.coroutines.launch
 
 class SettingsActivity : ComponentActivity() {
     private var access by mutableStateOf(emptySet<Access>())
+    private var update by mutableStateOf<Update>(Update.Checking)
+    private val version by lazy { installedVersion() }
 
     private val askPermission = registerForActivityResult(RequestPermission()) { access = granted() }
     private val pickPhotos = registerForActivityResult(PickMultipleVisualMedia(MAX_PHOTOS), ::keepPhotos)
@@ -50,11 +57,23 @@ class SettingsActivity : ComponentActivity() {
             ask = ::ask,
             pickPhotos = { pickPhotos.launch(PickVisualMediaRequest(ImageOnly)) },
             chooseHome = { homeWidget.choose() },
+            checkUpdate = ::checkUpdate,
+            download = { startActivity(Intent(Intent.ACTION_VIEW, it.toUri())) }, // the browser downloads and installs it
         )
         setContent {
             val settings by app.settings.state.collectAsStateWithLifecycle()
-            SettingsScreen(settings, access, actions)
+            SettingsScreen(settings, access, actions, version, update)
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (update !is Update.Available) checkUpdate()
+    }
+
+    private fun checkUpdate() {
+        update = Update.Checking
+        lifecycleScope.launch { update = checkUpdate(version) }
     }
 
     /** Most of these are granted in system screens, so look again on the way back. */
