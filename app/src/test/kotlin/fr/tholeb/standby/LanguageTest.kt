@@ -51,8 +51,8 @@ class LanguageTest {
         }
     }
 
-    private fun standbyShows(vararg texts: String) {
-        compose.setContent { StandbyScreen(sampleUi(Settings(left = LeftWidget.Battery, right = RightWidget.Month)), StandbyActions()) }
+    private fun standbyShows(vararg texts: String, settings: Settings = Settings(left = LeftWidget.Battery, right = RightWidget.Month)) {
+        compose.setContent { StandbyScreen(sampleUi(settings), StandbyActions()) }
         texts.forEach { compose.onNodeWithText(it).assertIsDisplayed() }
     }
 
@@ -62,4 +62,10 @@ class LanguageTest {
 
     @Test @Config(qualifiers = "+fr-rFR") fun `standby in French`() = standbyShows("72\u00a0%", "En charge", "Janvier")
     @Test fun `standby in English`() = standbyShows("72%", "Charging", "January")
+
+    private val dates = Settings(left = LeftWidget.Alarm, right = RightWidget.Agenda)
+
+    @Test fun `dates come with their month`() = standbyShows("Saturday 2 January", "Friday", "1", "January", settings = dates)
+    @Test @Config(qualifiers = "+fr-rFR") fun `dates in French`() =
+        standbyShows("Samedi 2 janvier", "Vendredi", "1", "Janvier", settings = dates)
 }

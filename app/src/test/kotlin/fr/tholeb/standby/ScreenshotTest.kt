@@ -1,7 +1,12 @@
 package fr.tholeb.standby
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import com.github.takahirom.roborazzi.captureRoboImage
+import fr.tholeb.standby.core.Sky
 import fr.tholeb.standby.core.Weather
 import fr.tholeb.standby.core.WeatherGap
 import fr.tholeb.standby.data.Accent
@@ -16,6 +21,7 @@ import fr.tholeb.standby.ui.SettingsScreen
 import fr.tholeb.standby.ui.StandbyActions
 import fr.tholeb.standby.ui.StandbyScreen
 import fr.tholeb.standby.ui.StandbyUi
+import fr.tholeb.standby.ui.WeatherPage
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -47,6 +53,21 @@ class ScreenshotTest {
         standby("widgets-battery-media", sampleUi(Settings(left = LeftWidget.Battery, right = RightWidget.Media)))
 
     @Test fun weather() = standby("weather", sampleUi(Settings(page = Page.Weather)))
+
+    /** Every sky, by day then by night. */
+    @Test
+    @Config(qualifiers = "en-rGB-w832dp-h1400dp-port-mdpi")
+    fun weatherSkies() = shoot("weather-skies") {
+        val ui = sampleUi()
+        val next = ui.weather.hours.drop(1)
+        Column {
+            for (sky in Sky.entries) Row(Modifier.weight(1f)) {
+                for (day in listOf(true, false)) Box(Modifier.weight(1f)) {
+                    WeatherPage(ui.now, Weather(listOf(ui.weather.hours.first().copy(sky = sky, day = day)) + next))
+                }
+            }
+        }
+    }
 
     @Test fun weatherMissing() =
         standby("weather-missing", sampleUi(Settings(page = Page.Weather)).copy(weather = Weather(gap = WeatherGap.LocationOff)))

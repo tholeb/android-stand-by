@@ -35,6 +35,9 @@ val Nunito = FontFamily(
 )
 
 val Dim = Color(0xFF98989F)
+
+/** What [Dim] is on black, for text on a coloured sky. */
+val Faded = Color.White.copy(alpha = .8f)
 val Card = Color(0xFF161618)
 val Settings.color get() = Color(accent.argb ?: customColor)
 fun Settings.withCustom(color: Color) = copy(customColor = color.toArgb().toLong() and 0xFFFFFFFF)

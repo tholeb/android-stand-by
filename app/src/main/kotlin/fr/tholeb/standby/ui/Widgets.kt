@@ -94,7 +94,7 @@ private fun AlarmWidget(alarm: ZonedDateTime?, unit: Dp, accent: Color) {
         Icon(R.drawable.ic_alarm, null, unit * 20, accent)
         Label(alarm?.let(format::time) ?: "–", unit * 36, weight = FontWeight.Black)
         Label(
-            alarm?.let { format.date(it, "EEEEd") } ?: stringResource(R.string.widget_alarm_none),
+            alarm?.let { format.date(it, "EEEEdMMMM") } ?: stringResource(R.string.widget_alarm_none),
             unit * 8, color = Dim,
         )
     }
@@ -161,7 +161,10 @@ private fun AgendaWidget(now: ZonedDateTime, events: List<AgendaEvent>, unit: Dp
     val format = timeFormat()
     Column(Modifier.fillMaxSize()) {
         Label(format.date(now, "EEEE"), unit * 8, color = accent)
-        Label("${now.dayOfMonth}", unit * 24, weight = FontWeight.Black)
+        Row(horizontalArrangement = Arrangement.spacedBy(unit * 4)) {
+            Label("${now.dayOfMonth}", unit * 24, Modifier.alignByBaseline(), weight = FontWeight.Black)
+            Label(format.date(now, "LLLL"), unit * 12, Modifier.alignByBaseline())
+        }
         if (events.isEmpty()) Label(stringResource(R.string.widget_agenda_none), unit * 8, color = Dim)
         events.take(3).forEach { event ->
             Row(Modifier.padding(top = unit * 3), verticalAlignment = Alignment.CenterVertically) {

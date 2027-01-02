@@ -101,7 +101,7 @@ private fun SolarClock(now: ZonedDateTime) {
         Canvas(Modifier.fillMaxSize()) { drawSunPath(time) }
         Column(Modifier.burnInShift(now).padding(start = 40.dp, top = 28.dp)) {
             Label(format.time(now), unit * .3f)
-            Label(format.date(now, "EEEEdMMMM"), unit * .06f, color = Color.White.copy(alpha = .8f))
+            Label(format.date(now, "EEEEdMMMM"), unit * .06f, color = Faded)
         }
     }
 }
