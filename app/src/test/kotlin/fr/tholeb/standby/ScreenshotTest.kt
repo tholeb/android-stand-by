@@ -75,6 +75,7 @@ class ScreenshotTest {
 
     @Test fun photo() = standby("photo", sampleUi(Settings(page = Page.Photos)))
     @Test fun night() = standby("night", sampleUi().copy(night = true))
+    @Test fun sunrise() = standby("sunrise", sampleUi().run { copy(now = alarm!!.minusMinutes(4), sunrise = .75f) })
     @Test fun notice() = standby("notice", sampleUi().copy(incoming = sampleNotice()))
 
     @Test

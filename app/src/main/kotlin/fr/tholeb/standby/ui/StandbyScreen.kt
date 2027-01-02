@@ -81,6 +81,8 @@ data class StandbyUi(
     /** The Google Home page, only while it has a reason to be there. */
     val home: (@Composable () -> Unit)? = null,
     val incoming: IncomingNotice? = null,
+    /** How far the sun has risen before the alarm, from 0 to 1, or null. */
+    val sunrise: Float? = null,
 )
 
 class StandbyActions(
@@ -88,6 +90,7 @@ class StandbyActions(
     val canReveal: (IncomingNotice) -> Boolean = { true },
     val dismissNotice: () -> Unit = {},
     val dim: (Boolean) -> Unit = {},
+    val endSunrise: () -> Unit = {},
 )
 
 @Composable
@@ -124,6 +127,7 @@ fun StandbyScreen(ui: StandbyUi, actions: StandbyActions) {
                 Page.Clocks -> ClocksPage(ui, actions)
             }
         }
+        ui.sunrise?.let { Sunrise(it, ui.now, ui.alarm, actions.endSunrise) }
         ui.incoming?.let { NoticeOverlay(it, actions) }
     }
 }

@@ -13,7 +13,7 @@ The app is in English and French.
 | ![Weather](docs/screenshots/weather.png) | ![Alarm and calendar](docs/screenshots/widgets-alarm-agenda.png) |
 | ![Battery and music](docs/screenshots/widgets-battery-media.png) | |
 | ![Custom color](docs/screenshots/settings-color.png) | ![Settings](docs/screenshots/settings.png) |
-| ![Every sky](docs/screenshots/weather-skies.png) | |
+| ![Every sky](docs/screenshots/weather-skies.png) | ![Sunrise](docs/screenshots/sunrise.png) |
 
 ## Usage
 
@@ -26,6 +26,8 @@ The app is in English and French.
   In a dim room, touching the screen brings back the phone's setting for 10 seconds, except in night mode.
 - **Swipe left or right**: widgets, weather, photos, clocks.
 - **Weather**: the background is the sky of the moment, by day or by night.
+- **Sunrise** (off until you turn it on): during the 15 minutes before the alarm, the screen brightens like a sunrise.
+  Touch it to end it. StandBy must be on screen.
 - **Google Home**: choose a Google Home widget in the settings. Its page opens by itself after the morning alarm
   (between 4:00 and noon), whether you snooze or stop it, and stays until you swipe away, for two hours at most.
 - **Swipe up or down**: change the widget (each stack moves on its own) or the clock style.

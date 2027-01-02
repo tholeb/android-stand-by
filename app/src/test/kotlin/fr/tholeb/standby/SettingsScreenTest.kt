@@ -85,6 +85,11 @@ class SettingsScreenTest {
         assertEquals(SlideTime.OneMinute, settings.slideTime)
     }
 
+    @Test fun `the sunrise is switched on`() {
+        press("Sunrise before the alarm")
+        assertEquals(true, settings.sunrise)
+    }
+
     @Test fun `the brightness slider is kept`() {
         slide("Brightness", .5f)
         assertEquals(.5f, settings.brightness)
