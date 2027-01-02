@@ -26,6 +26,7 @@ The app is in English and French.
   In a dim room, touching the screen brings back the phone's setting for 10 seconds, except in night mode.
 - **Swipe left or right**: widgets, weather, photos, clocks.
 - **Weather**: the background is the sky of the moment, by day or by night.
+  The clocks announce rain, snow or storms up to 12 hours ahead.
 - **Sunrise** (off until you turn it on): during the 15 minutes before the alarm, the screen brightens like a sunrise.
   Touch it to end it. StandBy must be on screen.
 - **Google Home**: choose a Google Home widget in the settings. Its page opens by itself after the morning alarm

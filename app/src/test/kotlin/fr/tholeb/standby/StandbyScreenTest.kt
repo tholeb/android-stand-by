@@ -19,6 +19,7 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.text.TextLayoutResult
 import fr.tholeb.standby.core.canReveal
+import fr.tholeb.standby.core.Weather
 import fr.tholeb.standby.data.Accent
 import fr.tholeb.standby.data.ClockStyle
 import fr.tholeb.standby.data.MediaAction
@@ -151,6 +152,13 @@ class StandbyScreenTest {
         compose.onRoot().performTouchInput { swipeUp() }
         compose.waitForIdle()
         assertEquals(ClockStyle.Analog, ui.settings.clock)
+    }
+
+    @Test fun `the clocks announce the rain`() {
+        show(sampleUi(Settings(page = Page.Clocks)))
+        compose.onNodeWithText("Rain at 13:00").assertIsDisplayed()
+        ui = ui.copy(weather = Weather())
+        compose.onNodeWithText("Rain at 13:00").assertDoesNotExist()
     }
 
     @Test fun `long press on the clock changes its colour`() {

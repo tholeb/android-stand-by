@@ -32,6 +32,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -187,6 +188,9 @@ private fun ClocksPage(ui: StandbyUi, actions: StandbyActions) {
         VerticalEnumPager(ClockStyle.entries, ui.settings.clock, { actions.change { copy(clock = it) } }) { style ->
             Clock(style, ui.now, ui.settings.color)
         }
+        // The ticks of the analog clock fill the corners: there, it goes inside the dial.
+        val place = if (ui.settings.clock == ClockStyle.Analog) BiasAlignment(.5f, .42f) else Alignment.TopStart
+        WetAhead(ui.now, ui.weather, Modifier.align(place).burnInShift(ui.now).padding(horizontal = 32.dp, vertical = 16.dp))
     }
 }
 
