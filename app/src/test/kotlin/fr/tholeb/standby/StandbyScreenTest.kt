@@ -19,6 +19,7 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.text.TextLayoutResult
 import fr.tholeb.standby.core.canReveal
+import fr.tholeb.standby.core.Countdown
 import fr.tholeb.standby.core.Weather
 import fr.tholeb.standby.data.Accent
 import fr.tholeb.standby.data.ClockStyle
@@ -30,6 +31,7 @@ import fr.tholeb.standby.data.SlideTime
 import fr.tholeb.standby.ui.StandbyActions
 import fr.tholeb.standby.ui.StandbyScreen
 import fr.tholeb.standby.ui.StandbyUi
+import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -159,6 +161,18 @@ class StandbyScreenTest {
         compose.onNodeWithText("Rain at 13:00").assertIsDisplayed()
         ui = ui.copy(weather = Weather())
         compose.onNodeWithText("Rain at 13:00").assertDoesNotExist()
+    }
+
+    @Test fun `the phone's timers show on every page, the next to end first`() {
+        show(sampleUi(Settings(page = Page.Photos)))
+        val now = ui.now.toInstant()
+        ui = ui.copy(timers = listOf(Countdown.Frozen(Duration.ofHours(1)), Countdown.Until(now.plusSeconds(299)), Countdown.Until(now)))
+        compose.onNodeWithContentDescription("Timers").assertIsDisplayed()
+        val tops = listOf("4:59", "1:00:00").map { compose.onNodeWithText(it).assertIsDisplayed().fetchSemanticsNode().positionInRoot.x }
+        assertEquals(tops.sorted(), tops)
+        compose.onNodeWithText("0:00").assertDoesNotExist()
+        ui = ui.copy(timers = emptyList())
+        compose.onNodeWithContentDescription("Timers").assertDoesNotExist()
     }
 
     @Test fun `long press on the clock changes its colour`() {

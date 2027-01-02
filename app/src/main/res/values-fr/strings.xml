@@ -55,7 +55,8 @@
     <string name="weather_hint">Envoie ta position approximative à Open-Meteo.com</string>
     <string name="calendar">Agenda</string>
     <string name="calendar_hint">Affiche les prochains événements</string>
-    <string name="notices">Notifications et musique</string>
+    <string name="timers">Minuteurs</string>
+    <string name="notices">Notifications, musique et minuteurs</string>
     <string name="notices_hint">Le contenu reste masqué tant que le téléphone est verrouillé</string>
     <string name="granted">Autorisé</string>
 

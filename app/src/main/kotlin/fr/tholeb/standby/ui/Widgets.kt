@@ -37,6 +37,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.tholeb.standby.R
+import fr.tholeb.standby.core.Countdown
+import fr.tholeb.standby.core.asCountdown
 import fr.tholeb.standby.core.monthGrid
 import fr.tholeb.standby.data.AgendaEvent
 import fr.tholeb.standby.data.Battery
@@ -46,6 +48,7 @@ import fr.tholeb.standby.data.NowPlaying
 import fr.tholeb.standby.data.RightWidget
 import java.time.DayOfWeek
 import java.time.YearMonth
+import java.time.Duration
 import java.time.ZonedDateTime
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
@@ -206,6 +209,21 @@ private fun MediaWidget(media: NowPlaying?, unit: Dp) {
             ) { media.perform(MediaAction.PlayPause) }
             MediaButton(R.drawable.ic_next, R.string.next, unit) { media.perform(MediaAction.Next) }
         }
+    }
+}
+
+/** What is left of the phone's timers, the next to end first. */
+@Composable
+fun PhoneTimers(now: ZonedDateTime, timers: List<Countdown>, accent: Color, modifier: Modifier = Modifier) {
+    val left = timers.map { it.left(now.toInstant()) }.filter { it > Duration.ZERO }.sorted().take(3)
+    if (left.isEmpty()) return
+    Row(
+        modifier.clip(CircleShape).background(Color(0xE6242426)).padding(horizontal = 14.dp, vertical = 6.dp),
+        Arrangement.spacedBy(12.dp),
+        Alignment.CenterVertically,
+    ) {
+        Icon(R.drawable.ic_timer, stringResource(R.string.timers), 24.dp, accent)
+        left.forEach { Label(it.asCountdown(), 24.dp) }
     }
 }
 
