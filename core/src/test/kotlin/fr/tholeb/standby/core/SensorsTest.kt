@@ -31,6 +31,13 @@ class SensorsTest {
         assertEquals(false, isNight(NightMode.Never, lux = 0f, previous = true))
     }
 
+    @Test fun `a room is lit or not with hysteresis`() {
+        assertEquals(false, isLit(lux = 49f, previous = false))
+        assertEquals(true, isLit(lux = 50f, previous = false))
+        assertEquals(true, isLit(lux = 25f, previous = true))
+        assertEquals(false, isLit(lux = 24f, previous = true))
+    }
+
     /** What the screen shows for an RGBA colour. */
     private fun apply(m: FloatArray, vararg c: Float) =
         FloatArray(4) { row -> (0..3).map { m[row * 5 + it] * c[it] }.sum() + m[row * 5 + 4] }

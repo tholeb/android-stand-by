@@ -28,6 +28,7 @@ import fr.tholeb.standby.core.Phase
 import fr.tholeb.standby.core.SessionEvent
 import fr.tholeb.standby.core.canReveal
 import fr.tholeb.standby.core.isAfterMorningAlarm
+import fr.tholeb.standby.core.isLit
 import fr.tholeb.standby.core.isNight
 import fr.tholeb.standby.data.Accent
 import fr.tholeb.standby.data.Battery
@@ -128,12 +129,14 @@ class StandbyActivity : ComponentActivity() {
         val agenda by live(emptyList()) { agenda() }
         val media by live(null) { nowPlaying() }
         val night by live(settings.night == NightMode.Always, settings.night) { night(settings.night) }
+        val lit by live(false) { ambientLux().runningFold(false) { previous, lux -> isLit(lux, previous) } }
         val photo by photo(settings.photos, settings.page == Page.Photos)
         val widget = remember(settings.homeWidget) { settings.homeWidget?.let(::homePage) }
         val home = widget.takeIf { isAfterMorningAlarm(app.lastAlarm(), now) }
-        LaunchedEffect(night, dimmed) {
+        LaunchedEffect(night, dimmed, lit) {
             window.attributes = window.attributes.apply {
-                screenBrightness = if (night || dimmed) LOWEST_BRIGHTNESS else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                screenBrightness =
+                    if ((night || dimmed) && !lit) LOWEST_BRIGHTNESS else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
             }
         }
         val shown = if (settings.accent == Accent.EachStart) settings.withCustom(drawn) else settings

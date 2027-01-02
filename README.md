@@ -19,7 +19,8 @@ The app is in English and French.
 - **Before it shows**, StandBy tells you with a silent notification: "Show" opens it right away,
   "In 10 min" puts it off. If you do nothing, it opens after 10 seconds.
 - **Everything moves by itself** every 30 seconds: widgets, weather, photos, clock. Touching the screen pauses it for a minute.
-- **Brightness drops to the minimum** after 10 seconds. Touching the screen restores it for a moment, except in night mode.
+- **Brightness drops to the minimum** after 10 seconds, unless the room is lit: then it follows the phone's own setting.
+  Touching the screen restores it for a moment, except in night mode.
 - **Swipe left or right**: widgets, weather, photos, clocks.
 - **Google Home**: choose a Google Home widget in the settings. Its page opens by itself after the morning alarm
   (between 4:00 and noon), whether you snooze or stop it, and stays until you swipe away, for two hours at most.
