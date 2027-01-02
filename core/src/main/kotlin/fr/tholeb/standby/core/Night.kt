@@ -2,6 +2,7 @@ package fr.tholeb.standby.core
 
 import kotlin.math.abs
 import kotlin.math.ln
+import kotlin.math.pow
 
 enum class NightMode { Auto, Always, Never }
 
@@ -26,6 +27,9 @@ fun brightness(lux: Float, previous: Float): Float {
     val exact = onCurve(lux)
     return if (abs(exact - previous) < previous / 4) previous else exact
 }
+
+/** [brightness] as the user likes it: [level] goes from -1, three times dimmer, to 1, three times brighter. */
+fun adjusted(brightness: Float, level: Float): Float = (brightness * 3f.pow(level)).coerceAtMost(1f)
 
 private fun onCurve(lux: Float): Float {
     val above = CURVE.indexOfFirst { (light, _) -> lux <= light }

@@ -74,6 +74,11 @@ class SettingsScreenTest {
         assertEquals(5, colors.distinct().size)
     }
 
+    @Test fun `the brightness slider is kept`() {
+        slide("Brightness", .5f)
+        assertEquals(.5f, settings.brightness)
+    }
+
     @Test fun `the sliders make a custom color`() {
         compose.onNodeWithContentDescription("Hue").assertDoesNotExist()
         press("Customize")

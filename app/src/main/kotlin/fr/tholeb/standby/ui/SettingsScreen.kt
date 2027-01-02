@@ -109,6 +109,7 @@ fun SettingsScreen(
                 Section(R.string.section_look)
                 Group {
                     NightRow(settings.night) { actions.change { copy(night = it) } }
+                    BrightnessRow(settings.brightness) { actions.change { copy(brightness = it) } }
                     AccentRow(settings, actions.change)
                 }
                 Section(R.string.section_content)
@@ -195,6 +196,16 @@ private fun NightRow(selected: NightMode, onSelect: (NightMode) -> Unit) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun BrightnessRow(level: Float, onChange: (Float) -> Unit) {
+    val label = stringResource(R.string.brightness)
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) {
+        Text(label, style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.brightness_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Slider(level, onChange, Modifier.semantics { contentDescription = label }, valueRange = -1f..1f)
     }
 }
 

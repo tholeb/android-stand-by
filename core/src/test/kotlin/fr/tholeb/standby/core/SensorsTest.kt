@@ -46,6 +46,14 @@ class SensorsTest {
         assertEquals(0f, brightness(5f, previous = .05f))
     }
 
+    @Test fun `the user makes it up to three times brighter or dimmer`() {
+        assertEquals(.3f, adjusted(.3f, level = 0f), .001f)
+        assertEquals(.9f, adjusted(.3f, level = 1f), .001f)
+        assertEquals(.1f, adjusted(.3f, level = -1f), .001f)
+        assertEquals(1f, adjusted(.6f, level = 1f))
+        assertEquals(0f, adjusted(0f, level = 1f))
+    }
+
     /** What the screen shows for an RGBA colour. */
     private fun apply(m: FloatArray, vararg c: Float) =
         FloatArray(4) { row -> (0..3).map { m[row * 5 + it] * c[it] }.sum() + m[row * 5 + 4] }
