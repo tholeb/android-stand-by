@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.tholeb.standby.R
 import fr.tholeb.standby.core.NightMode
+import fr.tholeb.standby.core.Update
 import fr.tholeb.standby.data.Accent
 import fr.tholeb.standby.data.Settings
 import kotlin.random.Random
@@ -76,10 +77,18 @@ class SettingsActions(
     val ask: (Access) -> Unit = {},
     val pickPhotos: () -> Unit = {},
     val chooseHome: () -> Unit = {},
+    val checkUpdate: () -> Unit = {},
+    val download: (url: String) -> Unit = {},
 )
 
 @Composable
-fun SettingsScreen(settings: Settings, granted: Set<Access>, actions: SettingsActions) {
+fun SettingsScreen(
+    settings: Settings,
+    granted: Set<Access>,
+    actions: SettingsActions,
+    version: String = "",
+    update: Update = Update.UpToDate,
+) {
     val context = LocalContext.current
     val colors = if (isSystemInDarkTheme()) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     MaterialTheme(colors) {
@@ -91,6 +100,7 @@ fun SettingsScreen(settings: Settings, granted: Set<Access>, actions: SettingsAc
                 Text(stringResource(R.string.app_name), Modifier.padding(start = 12.dp, top = 56.dp), style = MaterialTheme.typography.displaySmall)
                 Text(stringResource(R.string.intro), Modifier.padding(horizontal = 12.dp), color = colors.onSurfaceVariant)
                 Button(actions.start, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.start)) }
+                if (update is Update.Available) Group { UpdateRow(update, actions.download) }
                 Group {
                     AutoStartRow(settings.autoStart) { actions.change { copy(autoStart = it) } }
                     AccessRow(Access.Overlay, granted, actions)
@@ -112,6 +122,7 @@ fun SettingsScreen(settings: Settings, granted: Set<Access>, actions: SettingsAc
                     AccessRow(Access.Calendar, granted, actions)
                     AccessRow(Access.Notices, granted, actions)
                 }
+                if (update !is Update.Available) Group { VersionRow(version, update, actions.checkUpdate) }
             }
         }
     }
@@ -138,6 +149,22 @@ private fun SettingRow(title: String, hint: String, modifier: Modifier = Modifie
         }
         trailing()
     }
+}
+
+@Composable
+private fun UpdateRow(update: Update.Available, download: (url: String) -> Unit) =
+    SettingRow(stringResource(R.string.update_available, update.version), stringResource(R.string.update_hint)) {
+        Button({ download(update.url) }) { Text(stringResource(R.string.update_download)) }
+    }
+
+@Composable
+private fun VersionRow(version: String, update: Update, check: () -> Unit) {
+    val hint = when (update) {
+        Update.Checking -> R.string.update_checking
+        Update.Unreachable -> R.string.update_unreachable
+        else -> R.string.update_none
+    }
+    SettingRow(stringResource(R.string.version, version), stringResource(hint), Modifier.clickable(onClick = check))
 }
 
 @Composable

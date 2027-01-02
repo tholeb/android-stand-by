@@ -7,14 +7,10 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
 import android.os.SystemClock
-import android.util.Log
 import fr.tholeb.standby.core.HourForecast
 import fr.tholeb.standby.core.Weather
 import fr.tholeb.standby.core.WeatherGap
 import fr.tholeb.standby.core.skyOf
-import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 import java.time.Instant
 import java.util.Locale
 import kotlin.coroutines.resume
@@ -23,14 +19,11 @@ import kotlin.time.Duration.Companion.ZERO
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
-import org.json.JSONException
 import org.json.JSONObject
 
 fun Context.hasWeatherAccess() =
@@ -94,24 +87,7 @@ internal fun forecastUrl(latitude: Double, longitude: Double) =
     "https://api.open-meteo.com/v1/forecast?latitude=%.1f&longitude=%.1f".format(Locale.ROOT, latitude, longitude) +
         "&hourly=temperature_2m,weather_code,is_day&forecast_days=3&timeformat=unixtime"
 
-private suspend fun download(url: String): List<HourForecast>? = withContext(Dispatchers.IO) {
-    try {
-        val connection = URL(url).openConnection() as HttpURLConnection
-        connection.connectTimeout = 15_000
-        connection.readTimeout = 15_000
-        try {
-            parseForecast(connection.inputStream.bufferedReader().use { it.readText() })
-        } finally {
-            connection.disconnect()
-        }
-    } catch (e: IOException) {
-        Log.w("StandBy", "Weather unreachable", e)
-        null
-    } catch (e: JSONException) {
-        Log.w("StandBy", "Weather unreadable", e)
-        null
-    }
-}
+private suspend fun download(url: String): List<HourForecast>? = fetch(url, ::parseForecast)
 
 internal fun parseForecast(json: String): List<HourForecast> {
     val hourly = JSONObject(json).getJSONObject("hourly")
