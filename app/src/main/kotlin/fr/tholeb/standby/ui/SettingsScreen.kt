@@ -104,7 +104,7 @@ fun SettingsScreen(
                 Button(actions.start, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.start)) }
                 if (update is Update.Available) Group { UpdateRow(update, actions.download) }
                 Group {
-                    AutoStartRow(settings.autoStart) { actions.change { copy(autoStart = it) } }
+                    SwitchRow(R.string.auto_start, R.string.auto_start_hint, settings.autoStart) { actions.change { copy(autoStart = it) } }
                     AccessRow(Access.Overlay, granted, actions)
                     AccessRow(Access.Battery, granted, actions)
                 }
@@ -112,6 +112,7 @@ fun SettingsScreen(
                 Group {
                     NightRow(settings.night) { actions.change { copy(night = it) } }
                     BrightnessRow(settings.brightness) { actions.change { copy(brightness = it) } }
+                    SwitchRow(R.string.sunrise, R.string.sunrise_hint, settings.sunrise) { actions.change { copy(sunrise = it) } }
                     AccentRow(settings, actions.change)
                 }
                 Section(R.string.section_content)
@@ -172,9 +173,9 @@ private fun VersionRow(version: String, update: Update, check: () -> Unit) {
 }
 
 @Composable
-private fun AutoStartRow(on: Boolean, onChange: (Boolean) -> Unit) = SettingRow(
-    stringResource(R.string.auto_start),
-    stringResource(R.string.auto_start_hint),
+private fun SwitchRow(title: Int, hint: Int, on: Boolean, onChange: (Boolean) -> Unit) = SettingRow(
+    stringResource(title),
+    stringResource(hint),
     Modifier.toggleable(on, role = Role.Switch, onValueChange = onChange),
 ) { Switch(on, onCheckedChange = null) }
 

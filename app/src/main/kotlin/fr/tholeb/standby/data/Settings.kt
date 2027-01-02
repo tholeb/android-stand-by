@@ -38,6 +38,7 @@ data class Settings(
     /** Pages turned off. Never all of them: see [toggled]. */
     val hidden: Set<Page> = emptySet(),
     val slideTime: SlideTime = SlideTime.Half,
+    val sunrise: Boolean = false,
 ) {
     /** The pages to swipe through, apart from the home page, which comes and goes. */
     val slides get() = Page.entries - Page.Home - hidden
@@ -77,6 +78,7 @@ class SettingsStore(context: Context) {
         _state.value = new
         prefs.edit {
             putBoolean("autoStart", new.autoStart)
+            putBoolean("sunrise", new.sunrise)
             putFloat("brightness", new.brightness)
             putStringSet("hidden", new.hidden.mapTo(mutableSetOf()) { it.name })
             listOf(new.night, new.accent, new.page, new.clock, new.left, new.right, new.slideTime).forEach {
@@ -96,6 +98,7 @@ class SettingsStore(context: Context) {
             brightness = prefs.getFloat("brightness", default.brightness),
             hidden = prefs.getStringSet("hidden", null).orEmpty().let { names -> Page.entries.filterTo(mutableSetOf()) { it.name in names } },
             slideTime = stored(default.slideTime),
+            sunrise = prefs.getBoolean("sunrise", default.sunrise),
             accent = stored(default.accent),
             page = stored(default.page),
             clock = stored(default.clock),

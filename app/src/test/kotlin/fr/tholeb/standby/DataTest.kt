@@ -40,6 +40,7 @@ class DataTest {
             brightness = -.5f,
             hidden = setOf(Page.Photos, Page.Widgets),
             slideTime = SlideTime.FiveMinutes,
+            sunrise = true,
         )
         SettingsStore(context).update { custom }
         assertEquals(custom, SettingsStore(context).state.value)

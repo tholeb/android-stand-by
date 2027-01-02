@@ -34,6 +34,18 @@ class AlarmTest {
         assertNull(set.on(null, after(-60)).lastRung(after(1)))
     }
 
+    @Test fun `the sun rises for 15 minutes before the alarm`() {
+        assertEquals(listOf(null, 0f, .5f, 1f), listOf(-900_001L, -900_000, -450_000, 0).map { sunrise(alarm.plusMillis(it), alarm, rang = null) })
+        assertNull(sunrise(after(-5), next = null, rang = null))
+    }
+
+    @Test fun `it stays up for 10 minutes after the alarm, snoozed or not`() {
+        for (next in listOf(null, after(9), after(1440))) {
+            assertEquals(listOf(1f, 1f), listOf(1L, 9L).map { sunrise(after(it), next, rang = alarm) })
+        }
+        assertNull(sunrise(after(10), after(1440), rang = alarm))
+    }
+
     private fun shown(alarmHour: Int, minutesLater: Long): Boolean {
         val rang = seven.withHour(alarmHour)
         return isAfterMorningAlarm(rang.toInstant(), rang.plusMinutes(minutesLater))
