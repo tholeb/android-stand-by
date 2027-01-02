@@ -47,13 +47,25 @@ class BrightnessTest {
 
     @Test fun `left alone, it follows the light of the room`() {
         val activity = open()
-        light(20f)
+        light(0f)
         pass(11)
         assertEquals(BRIGHTNESS_OVERRIDE_OFF, activity.brightness)
+        light(30f)
+        assertEquals(.14f, activity.brightness, .01f)
         light(300f)
-        assertEquals(BRIGHTNESS_OVERRIDE_NONE, activity.brightness)
+        assertEquals(.55f, activity.brightness, .01f)
+        light(5_000f)
+        assertEquals(1f, activity.brightness)
         light(0f)
         assertEquals(BRIGHTNESS_OVERRIDE_OFF, activity.brightness)
+    }
+
+    @Test fun `while touched, only daylight overrides the phone's own brightness`() {
+        val activity = open()
+        light(30f)
+        assertEquals(BRIGHTNESS_OVERRIDE_NONE, activity.brightness)
+        light(300f)
+        assertEquals(.55f, activity.brightness, .01f)
     }
 
     @Test fun `stays readable in daylight even when always in night mode`() {
@@ -62,7 +74,7 @@ class BrightnessTest {
         light(0f)
         assertEquals(BRIGHTNESS_OVERRIDE_OFF, activity.brightness)
         light(300f)
-        assertEquals(BRIGHTNESS_OVERRIDE_NONE, activity.brightness)
+        assertEquals(.55f, activity.brightness, .01f)
     }
 
     @Test fun `without a light sensor it still dims`() {

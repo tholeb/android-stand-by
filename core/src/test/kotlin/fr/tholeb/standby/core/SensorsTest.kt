@@ -31,11 +31,19 @@ class SensorsTest {
         assertEquals(false, isNight(NightMode.Never, lux = 0f, previous = true))
     }
 
-    @Test fun `a room is lit or not with hysteresis`() {
-        assertEquals(false, isLit(lux = 49f, previous = false))
-        assertEquals(true, isLit(lux = 50f, previous = false))
-        assertEquals(true, isLit(lux = 25f, previous = true))
-        assertEquals(false, isLit(lux = 24f, previous = true))
+    @Test fun `brightness rises with the light, from the lowest to full`() {
+        for (dark in listOf(0f, 5f, 10f)) assertEquals("$dark", 0f, brightness(dark, previous = 0f))
+        val rising = listOf(11f, 50f, 100f, 200f, 500f, 1_000f, 2_000f).map { brightness(it, previous = 0f) }
+        assertEquals(rising.distinct().sorted(), rising)
+        assertEquals(.2f, brightness(50f, previous = 0f), .001f)
+        assertEquals(.45f, brightness(200f, previous = 0f), .001f)
+        for (sunny in listOf(2_000f, 50_000f)) assertEquals("$sunny", 1f, brightness(sunny, previous = 0f))
+    }
+
+    @Test fun `small changes of light leave the brightness alone`() {
+        for (near in listOf(150f, 200f, 260f)) assertEquals("$near", .45f, brightness(near, previous = .45f))
+        for (far in listOf(60f, 800f)) assertEquals("$far", brightness(far, previous = 0f), brightness(far, previous = .45f))
+        assertEquals(0f, brightness(5f, previous = .05f))
     }
 
     /** What the screen shows for an RGBA colour. */
