@@ -13,23 +13,28 @@ The app is in English and French.
 | ![Weather](docs/screenshots/weather.png) | ![Alarm and calendar](docs/screenshots/widgets-alarm-agenda.png) |
 | ![Battery and music](docs/screenshots/widgets-battery-media.png) | |
 | ![Custom color](docs/screenshots/settings-color.png) | ![Settings](docs/screenshots/settings.png) |
-| ![Every sky](docs/screenshots/weather-skies.png) | |
+| ![Every sky](docs/screenshots/weather-skies.png) | ![Sunrise](docs/screenshots/sunrise.png) |
 
 ## Usage
 
 - **Before it shows**, StandBy tells you with a silent notification: "Show" opens it right away,
   "In 10 min" puts it off. If you do nothing, it opens after 10 seconds.
-- **Everything moves by itself** every 30 seconds: widgets, weather, photos, clock. Touching the screen pauses it for a minute.
+- **Everything moves by itself**: widgets, weather, photos, clock. Choose in the settings which pages
+  to show, and for how long each stays. Touching the screen keeps the current one 30 seconds longer.
 - **Brightness follows the light of the room**, from the minimum in the dark to full in bright daylight, whatever the phone's own setting.
   A slider in the settings makes it up to three times brighter or dimmer.
   In a dim room, touching the screen brings back the phone's setting for 10 seconds, except in night mode.
 - **Swipe left or right**: widgets, weather, photos, clocks.
 - **Weather**: the background is the sky of the moment, by day or by night.
+  The clocks announce rain, snow or storms up to 12 hours ahead.
+- **Sunrise** (off until you turn it on): during the 15 minutes before the alarm, the screen brightens like a sunrise.
+  Touch it to end it. StandBy must be on screen.
 - **Google Home**: choose a Google Home widget in the settings. Its page opens by itself after the morning alarm
   (between 4:00 and noon), whether you snooze or stop it, and stays until you swipe away, for two hours at most.
 - **Swipe up or down**: change the widget (each stack moves on its own) or the clock style.
 - **Long press on a clock**: change the color. In the settings you can also make your own, draw one at random,
   or get a new one each time StandBy appears.
+- **Timers** running in the phone's clock app show in the corner of every page, once notifications are allowed.
 - **Notification**: touch once to read it, again to close it. While the phone is locked, only the app's name is shown.
 - **In the dark**: everything turns red and the brightness drops.
 
@@ -49,7 +54,7 @@ The app follows the phone's language. To choose another: Android settings › Ap
 4. If Android refuses an access ("restricted setting"): App info › ⋮ › **Allow restricted settings**.
 5. Later, the settings tell you when a new version is out. **Download** gets it through your browser; open the file to install it.
 
-Weather, calendar, notifications and music are optional. Once allowed, the weather
+Weather, calendar, notifications, music and timers are optional. Once allowed, the weather
 sends your location, rounded to about 10 km, to [Open-Meteo](https://open-meteo.com/) (data under CC BY 4.0). Opening the settings asks GitHub
 for the latest version. Nothing else uses the Internet.
 

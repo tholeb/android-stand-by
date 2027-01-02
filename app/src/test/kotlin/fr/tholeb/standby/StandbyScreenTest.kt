@@ -19,15 +19,19 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.text.TextLayoutResult
 import fr.tholeb.standby.core.canReveal
+import fr.tholeb.standby.core.Countdown
+import fr.tholeb.standby.core.Weather
 import fr.tholeb.standby.data.Accent
 import fr.tholeb.standby.data.ClockStyle
 import fr.tholeb.standby.data.MediaAction
 import fr.tholeb.standby.data.Page
 import fr.tholeb.standby.data.RightWidget
 import fr.tholeb.standby.data.Settings
+import fr.tholeb.standby.data.SlideTime
 import fr.tholeb.standby.ui.StandbyActions
 import fr.tholeb.standby.ui.StandbyScreen
 import fr.tholeb.standby.ui.StandbyUi
+import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -100,6 +104,21 @@ class StandbyScreenTest {
         assertTrue(dimmed)
     }
 
+    @Test fun `a page turned off cannot be swiped to`() {
+        show(sampleUi(Settings(hidden = setOf(Page.Weather, Page.Photos))))
+        compose.onRoot().performTouchInput { swipeLeft() }
+        compose.waitForIdle()
+        assertEquals(Page.Clocks, ui.settings.page)
+    }
+
+    @Test fun `a slide stays as long as chosen`() {
+        show(sampleUi(Settings(slideTime = SlideTime.OneMinute)))
+        wait(55)
+        assertEquals(RightWidget.Month, ui.settings.right)
+        wait(7)
+        assertEquals(RightWidget.Agenda, ui.settings.right)
+    }
+
     private val home = @Composable { BasicText("Lights") }
 
     @Test fun `the home page opens by itself when the morning comes, and leaves with it`() {
@@ -135,6 +154,25 @@ class StandbyScreenTest {
         compose.onRoot().performTouchInput { swipeUp() }
         compose.waitForIdle()
         assertEquals(ClockStyle.Analog, ui.settings.clock)
+    }
+
+    @Test fun `the clocks announce the rain`() {
+        show(sampleUi(Settings(page = Page.Clocks)))
+        compose.onNodeWithText("Rain at 13:00").assertIsDisplayed()
+        ui = ui.copy(weather = Weather())
+        compose.onNodeWithText("Rain at 13:00").assertDoesNotExist()
+    }
+
+    @Test fun `the phone's timers show on every page, the next to end first`() {
+        show(sampleUi(Settings(page = Page.Photos)))
+        val now = ui.now.toInstant()
+        ui = ui.copy(timers = listOf(Countdown.Frozen(Duration.ofHours(1)), Countdown.Until(now.plusSeconds(299)), Countdown.Until(now)))
+        compose.onNodeWithContentDescription("Timers").assertIsDisplayed()
+        val tops = listOf("4:59", "1:00:00").map { compose.onNodeWithText(it).assertIsDisplayed().fetchSemanticsNode().positionInRoot.x }
+        assertEquals(tops.sorted(), tops)
+        compose.onNodeWithText("0:00").assertDoesNotExist()
+        ui = ui.copy(timers = emptyList())
+        compose.onNodeWithContentDescription("Timers").assertDoesNotExist()
     }
 
     @Test fun `long press on the clock changes its colour`() {

@@ -59,7 +59,9 @@ import fr.tholeb.standby.R
 import fr.tholeb.standby.core.NightMode
 import fr.tholeb.standby.core.Update
 import fr.tholeb.standby.data.Accent
+import fr.tholeb.standby.data.Page
 import fr.tholeb.standby.data.Settings
+import fr.tholeb.standby.data.SlideTime
 import kotlin.random.Random
 
 /** What the user may grant, each for one feature. */
@@ -102,7 +104,7 @@ fun SettingsScreen(
                 Button(actions.start, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.start)) }
                 if (update is Update.Available) Group { UpdateRow(update, actions.download) }
                 Group {
-                    AutoStartRow(settings.autoStart) { actions.change { copy(autoStart = it) } }
+                    SwitchRow(R.string.auto_start, R.string.auto_start_hint, settings.autoStart) { actions.change { copy(autoStart = it) } }
                     AccessRow(Access.Overlay, granted, actions)
                     AccessRow(Access.Battery, granted, actions)
                 }
@@ -110,9 +112,11 @@ fun SettingsScreen(
                 Group {
                     NightRow(settings.night) { actions.change { copy(night = it) } }
                     BrightnessRow(settings.brightness) { actions.change { copy(brightness = it) } }
+                    SwitchRow(R.string.sunrise, R.string.sunrise_hint, settings.sunrise) { actions.change { copy(sunrise = it) } }
                     AccentRow(settings, actions.change)
                 }
                 Section(R.string.section_content)
+                Group { SlidesRow(settings, actions.change) }
                 Group {
                     val count = settings.photos.size
                     val photos = if (count == 0) stringResource(R.string.photos_none) else pluralStringResource(R.plurals.photos_count, count, count)
@@ -169,9 +173,9 @@ private fun VersionRow(version: String, update: Update, check: () -> Unit) {
 }
 
 @Composable
-private fun AutoStartRow(on: Boolean, onChange: (Boolean) -> Unit) = SettingRow(
-    stringResource(R.string.auto_start),
-    stringResource(R.string.auto_start_hint),
+private fun SwitchRow(title: Int, hint: Int, on: Boolean, onChange: (Boolean) -> Unit) = SettingRow(
+    stringResource(title),
+    stringResource(hint),
     Modifier.toggleable(on, role = Role.Switch, onValueChange = onChange),
 ) { Switch(on, onCheckedChange = null) }
 
@@ -189,13 +193,7 @@ private fun AccessRow(access: Access, granted: Set<Access>, actions: SettingsAct
 private fun NightRow(selected: NightMode, onSelect: (NightMode) -> Unit) {
     Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.night), style = MaterialTheme.typography.bodyLarge)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            NightMode.entries.forEachIndexed { i, mode ->
-                SegmentedButton(mode == selected, { onSelect(mode) }, SegmentedButtonDefaults.itemShape(i, NightMode.entries.size)) {
-                    Text(stringResource(mode.label))
-                }
-            }
-        }
+        Choice(NightMode.entries, selected, NightMode::label, onSelect)
     }
 }
 
@@ -208,6 +206,48 @@ private fun BrightnessRow(level: Float, onChange: (Float) -> Unit) {
         Slider(level, onChange, Modifier.semantics { contentDescription = label }, valueRange = -1f..1f)
     }
 }
+
+@Composable
+private fun SlidesRow(settings: Settings, change: (Settings.() -> Settings) -> Unit) {
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), Arrangement.spacedBy(10.dp)) {
+        Text(stringResource(R.string.slides), style = MaterialTheme.typography.bodyLarge)
+        FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+            (Page.entries - Page.Home).forEach { page ->
+                FilterChip(page in settings.slides, { change { toggled(page) } }, { Text(stringResource(page.label)) })
+            }
+        }
+        Text(stringResource(R.string.slide_time), style = MaterialTheme.typography.bodyLarge)
+        Choice(SlideTime.entries, settings.slideTime, SlideTime::label) { change { copy(slideTime = it) } }
+    }
+}
+
+private val Page.label
+    get() = when (this) {
+        Page.Widgets -> R.string.page_widgets
+        Page.Weather -> R.string.weather
+        Page.Photos -> R.string.photos
+        Page.Clocks -> R.string.page_clocks
+        Page.Home -> R.string.home
+    }
+
+private val SlideTime.label
+    get() = when (this) {
+        SlideTime.Quarter -> R.string.slide_time_quarter
+        SlideTime.Half -> R.string.slide_time_half
+        SlideTime.OneMinute -> R.string.slide_time_one
+        SlideTime.FiveMinutes -> R.string.slide_time_five
+    }
+
+/** One of a few, side by side. */
+@Composable
+private fun <E> Choice(options: List<E>, selected: E, label: (E) -> Int, onSelect: (E) -> Unit) =
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        options.forEachIndexed { i, option ->
+            SegmentedButton(option == selected, { onSelect(option) }, SegmentedButtonDefaults.itemShape(i, options.size)) {
+                Text(stringResource(label(option)), maxLines = 1)
+            }
+        }
+    }
 
 private val NightMode.label
     get() = when (this) {

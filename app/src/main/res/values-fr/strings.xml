@@ -16,6 +16,9 @@
     <string name="night_never">Jamais</string>
     <string name="brightness">Luminosité</string>
     <string name="brightness_hint">Suit la lumière de la pièce. Règle-la pour en avoir plus ou moins</string>
+    <string name="sunrise">Lever de soleil avant l’alarme</string>
+    <string name="sunrise_hint">Pendant 15 minutes, l’écran s’éclaire comme un lever de soleil</string>
+    <string name="alarm_at">Alarme à %1$s</string>
     <string name="accent">Couleur</string>
     <string name="accent_orange">Orange</string>
     <string name="accent_rose">Rose</string>
@@ -30,6 +33,14 @@
     <string name="accent_strength">Intensité</string>
 
     <string name="section_content">Contenu</string>
+    <string name="slides">Pages à afficher</string>
+    <string name="page_widgets">Widgets</string>
+    <string name="page_clocks">Horloges</string>
+    <string name="slide_time">Chacune reste</string>
+    <string name="slide_time_quarter">15 s</string>
+    <string name="slide_time_half">30 s</string>
+    <string name="slide_time_one">1 min</string>
+    <string name="slide_time_five">5 min</string>
     <string name="photos">Photos</string>
     <string name="photos_none">Aucune photo choisie</string>
     <plurals name="photos_count">
@@ -44,7 +55,8 @@
     <string name="weather_hint">Envoie ta position approximative à Open-Meteo.com</string>
     <string name="calendar">Agenda</string>
     <string name="calendar_hint">Affiche les prochains événements</string>
-    <string name="notices">Notifications et musique</string>
+    <string name="timers">Minuteurs</string>
+    <string name="notices">Notifications, musique et minuteurs</string>
     <string name="notices_hint">Le contenu reste masqué tant que le téléphone est verrouillé</string>
     <string name="granted">Autorisé</string>
 
@@ -68,6 +80,7 @@
     <string name="weather_location_off">Active la localisation du téléphone pour voir la météo</string>
     <string name="weather_no_location">Le téléphone ne trouve pas sa position. Nouvel essai bientôt</string>
     <string name="weather_unreachable">Le service météo ne répond pas. Nouvel essai bientôt</string>
+    <string name="weather_ahead">%1$s à %2$s</string>
     <string name="sky_clear">Dégagé</string>
     <string name="sky_partly_cloudy">Éclaircies</string>
     <string name="sky_cloudy">Nuageux</string>

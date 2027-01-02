@@ -14,11 +14,26 @@ import kotlinx.coroutines.flow.update
 
 /** Also what entitles the app to read the active media sessions. */
 class NoticeListener : NotificationListenerService() {
+    override fun onListenerConnected() {
+        activeNotifications.orEmpty().forEach(::follow)
+    }
+
+    override fun onListenerDisconnected() {
+        app.timers.value = emptyMap()
+    }
+
+    private fun follow(sbn: StatusBarNotification) {
+        val timer = phoneTimer(sbn)
+        app.timers.update { if (timer == null) it - sbn.key else it + (sbn.key to timer) }
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification, rankings: RankingMap) {
+        follow(sbn)
         if (isWorthShowing(sbn, rankings)) app.incoming.value = sbn.toIncoming()
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        app.timers.update { it - sbn.key }
         app.incoming.update { shown -> shown?.takeIf { it.notice.key != sbn.key } }
     }
 

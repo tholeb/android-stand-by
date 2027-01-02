@@ -1,5 +1,7 @@
 package fr.tholeb.standby
 
+import fr.tholeb.standby.core.Countdown
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -75,10 +77,12 @@ class ScreenshotTest {
 
     @Test fun photo() = standby("photo", sampleUi(Settings(page = Page.Photos)))
     @Test fun night() = standby("night", sampleUi().copy(night = true))
+    @Test fun timer() = standby("timer", sampleUi().run { copy(timers = listOf(Countdown.Until(now.toInstant().plusSeconds(299)))) })
+    @Test fun sunrise() = standby("sunrise", sampleUi().run { copy(now = alarm!!.minusMinutes(4), sunrise = .75f) })
     @Test fun notice() = standby("notice", sampleUi().copy(incoming = sampleNotice()))
 
     @Test
-    @Config(qualifiers = "en-rGB-w384dp-h1100dp-port-night-xhdpi")
+    @Config(qualifiers = "en-rGB-w384dp-h1800dp-port-night-xhdpi")
     fun settings() = shoot("settings") {
         SettingsScreen(Settings(autoStart = true), setOf(Access.Overlay, Access.Battery), SettingsActions())
     }

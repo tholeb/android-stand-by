@@ -18,6 +18,9 @@
     <string name="night_never">Never</string>
     <string name="brightness">Brightness</string>
     <string name="brightness_hint">Follows the light of the room. Move it to get more or less</string>
+    <string name="sunrise">Sunrise before the alarm</string>
+    <string name="sunrise_hint">For 15 minutes, the screen brightens like a sunrise</string>
+    <string name="alarm_at">Alarm at %1$s</string>
     <string name="accent">Color</string>
     <string name="accent_orange">Orange</string>
     <string name="accent_rose">Rose</string>
@@ -32,6 +35,14 @@
     <string name="accent_strength">Strength</string>
 
     <string name="section_content">Content</string>
+    <string name="slides">Pages to show</string>
+    <string name="page_widgets">Widgets</string>
+    <string name="page_clocks">Clocks</string>
+    <string name="slide_time">Each one stays for</string>
+    <string name="slide_time_quarter">15 s</string>
+    <string name="slide_time_half">30 s</string>
+    <string name="slide_time_one">1 min</string>
+    <string name="slide_time_five">5 min</string>
     <string name="photos">Photos</string>
     <string name="photos_none">No photos chosen</string>
     <plurals name="photos_count">
@@ -45,7 +56,8 @@
     <string name="weather_hint">Sends your approximate location to Open-Meteo.com</string>
     <string name="calendar">Calendar</string>
     <string name="calendar_hint">Shows your upcoming events</string>
-    <string name="notices">Notifications and music</string>
+    <string name="timers">Timers</string>
+    <string name="notices">Notifications, music and timers</string>
     <string name="notices_hint">Content stays hidden while the phone is locked</string>
     <string name="granted">Allowed</string>
 
@@ -69,6 +81,7 @@
     <string name="weather_location_off">Turn on the phone’s location to see the weather</string>
     <string name="weather_no_location">The phone can’t tell where it is. Trying again soon</string>
     <string name="weather_unreachable">The weather service isn’t answering. Trying again soon</string>
+    <string name="weather_ahead">%1$s at %2$s</string>
     <string name="sky_clear">Clear</string>
     <string name="sky_partly_cloudy">Sunny spells</string>
     <string name="sky_cloudy">Cloudy</string>

@@ -32,6 +32,7 @@ import fr.tholeb.standby.core.brightness
 import fr.tholeb.standby.core.canReveal
 import fr.tholeb.standby.core.isAfterMorningAlarm
 import fr.tholeb.standby.core.isNight
+import fr.tholeb.standby.core.sunrise
 import fr.tholeb.standby.data.Accent
 import fr.tholeb.standby.data.Battery
 import fr.tholeb.standby.data.agenda
@@ -62,6 +63,9 @@ class StandbyActivity : ComponentActivity() {
     private val automatic get() = intent.getBooleanExtra(AUTOMATIC, false)
 
     private var dimmed by mutableStateOf(false)
+
+    /** Touching the sunrise ends it, for this alarm only. */
+    private var noSunriseBefore by mutableStateOf(Instant.EPOCH)
 
     /** What [Accent.EachStart] shows until the next start. */
     private var drawn by mutableStateOf(randomAccent())
@@ -117,6 +121,7 @@ class StandbyActivity : ComponentActivity() {
             canReveal = { canReveal(it.notice, keyguard.isDeviceLocked) },
             dismissNotice = { app.incoming.value = null },
             dim = { dimmed = it },
+            endSunrise = { noSunriseBefore = Instant.now() + Duration.ofMinutes(25) },
         )
     }
 
@@ -130,19 +135,28 @@ class StandbyActivity : ComponentActivity() {
         val weather by app.weather.state.collectAsStateWithLifecycle()
         val agenda by live(emptyList()) { agenda() }
         val media by live(null) { nowPlaying() }
-        val night by live(settings.night == NightMode.Always, settings.night) { night(settings.night) }
+        val dark by live(settings.night == NightMode.Always, settings.night) { night(settings.night) }
         val suited by live(0f) { ambientLux().runningFold(0f) { previous, lux -> brightness(lux, previous) } }
         val photo by photo(settings.photos, settings.page == Page.Photos)
         val widget = remember(settings.homeWidget) { settings.homeWidget?.let(::homePage) }
         val home = widget.takeIf { isAfterMorningAlarm(app.lastAlarm(), now) }
-        LaunchedEffect(night, dimmed, suited, settings.brightness) {
+        // The home page is for the time after the alarm: the sun leaves it the screen.
+        val sunrise = now.toInstant().takeIf { settings.sunrise && it > noSunriseBefore }
+            ?.let { sunrise(it, alarm?.toInstant(), app.lastAlarm().takeIf { home == null }) }
+        val timers by app.timers.collectAsStateWithLifecycle()
+        val night = dark && sunrise == null
+        LaunchedEffect(night, dimmed, suited, settings.brightness, sunrise) {
             window.attributes = window.attributes.apply {
-                screenBrightness =
-                    if (night || dimmed || suited >= DAYLIGHT) adjusted(suited, settings.brightness) else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                val own = adjusted(suited, settings.brightness)
+                screenBrightness = when {
+                    sunrise != null -> maxOf(own, sunrise * sunrise) // slowly at first
+                    night || dimmed || suited >= DAYLIGHT -> own
+                    else -> WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                }
             }
         }
         val shown = if (settings.accent == Accent.EachStart) settings.withCustom(drawn) else settings
-        return StandbyUi(now, shown, night, weather, battery, alarm, agenda, media, photo, home, incoming)
+        return StandbyUi(now, shown, night, weather, battery, alarm, agenda, media, photo, home, incoming, sunrise, timers.values.toList())
     }
 
     @Composable
