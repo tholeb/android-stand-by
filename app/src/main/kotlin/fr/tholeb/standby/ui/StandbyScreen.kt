@@ -52,7 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.tholeb.standby.IncomingNotice
 import fr.tholeb.standby.R
-import fr.tholeb.standby.core.HourForecast
+import fr.tholeb.standby.core.Weather
 import fr.tholeb.standby.core.from
 import fr.tholeb.standby.core.nightMatrix
 import fr.tholeb.standby.data.Accent
@@ -72,7 +72,7 @@ data class StandbyUi(
     val now: ZonedDateTime,
     val settings: Settings,
     val night: Boolean = false,
-    val forecast: List<HourForecast> = emptyList(),
+    val weather: Weather = Weather(),
     val battery: Battery = Battery(0, charging = false),
     val alarm: ZonedDateTime? = null,
     val agenda: List<AgendaEvent> = emptyList(),
@@ -118,7 +118,7 @@ fun StandbyScreen(ui: StandbyUi, actions: StandbyActions) {
         HorizontalPager(pager, Modifier.fillMaxSize()) { index ->
             when (pages[index]) {
                 Page.Widgets -> WidgetsPage(ui, actions)
-                Page.Weather -> WeatherPage(ui.now, ui.forecast)
+                Page.Weather -> WeatherPage(ui.now, ui.weather)
                 Page.Photos -> PhotosPage(ui)
                 Page.Home -> Box(Modifier.fillMaxSize().burnInShift(ui.now)) { ui.home?.invoke() }
                 Page.Clocks -> ClocksPage(ui, actions)
@@ -129,7 +129,7 @@ fun StandbyScreen(ui: StandbyUi, actions: StandbyActions) {
 }
 
 private fun StandbyUi.emptyPages() = buildSet {
-    if (forecast.from(now.toInstant()).isEmpty()) add(Page.Weather)
+    if (weather.hours.from(now.toInstant()).isEmpty()) add(Page.Weather)
     if (photo == null) add(Page.Photos)
     if (home == null) add(Page.Home)
 }

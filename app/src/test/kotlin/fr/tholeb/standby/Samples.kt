@@ -10,6 +10,7 @@ import androidx.core.graphics.applyCanvas
 import fr.tholeb.standby.core.HourForecast
 import fr.tholeb.standby.core.Notice
 import fr.tholeb.standby.core.Sky
+import fr.tholeb.standby.core.Weather
 import fr.tholeb.standby.data.AgendaEvent
 import fr.tholeb.standby.data.Battery
 import fr.tholeb.standby.data.NowPlaying
@@ -30,9 +31,9 @@ private val sunset = intArrayOf(0xFF1B2A6B.toInt(), 0xFFB5446E.toInt(), 0xFFFFB2
 fun sampleUi(settings: Settings = Settings()) = StandbyUi(
     now = now,
     settings = settings,
-    forecast = listOf(Sky.PartlyCloudy, Sky.Clear, Sky.Cloudy, Sky.Rain, Sky.Storm, Sky.Snow, Sky.Fog).mapIndexed { i, sky ->
+    weather = Weather(listOf(Sky.PartlyCloudy, Sky.Clear, Sky.Cloudy, Sky.Rain, Sky.Storm, Sky.Snow, Sky.Fog).mapIndexed { i, sky ->
         HourForecast(now.withMinute(0).withSecond(0).plusHours(i.toLong()).toInstant(), 7 - i, sky, day = i < 6)
-    },
+    }),
     battery = Battery(72, charging = true),
     alarm = now.plusDays(1).withHour(7).withMinute(30),
     agenda = listOf(

@@ -25,25 +25,27 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.tholeb.standby.R
-import fr.tholeb.standby.core.HourForecast
 import fr.tholeb.standby.core.Sky
+import fr.tholeb.standby.core.Weather
+import fr.tholeb.standby.core.WeatherGap
 import fr.tholeb.standby.core.from
 import java.time.ZonedDateTime
 
 private const val NEXT_HOURS = 6
 
 @Composable
-fun WeatherPage(now: ZonedDateTime, forecast: List<HourForecast>) {
+fun WeatherPage(now: ZonedDateTime, weather: Weather) {
     val format = timeFormat()
-    val hours = forecast.from(now.toInstant())
+    val hours = weather.hours.from(now.toInstant())
     BoxWithConstraints(Modifier.fillMaxSize().burnInShift(now).padding(32.dp), Alignment.Center) {
         val unit = maxHeight / 100
         val current = hours.firstOrNull()
         if (current == null) {
-            Label(stringResource(R.string.weather_none), unit * 7, color = Dim)
+            Label(stringResource(weather.gap.label), unit * 7, color = Dim, align = TextAlign.Center, lines = 2)
             return@BoxWithConstraints
         }
         Column(Modifier.fillMaxSize(), Arrangement.SpaceBetween) {
@@ -67,6 +69,15 @@ fun WeatherPage(now: ZonedDateTime, forecast: List<HourForecast>) {
         }
     }
 }
+
+private val WeatherGap.label
+    get() = when (this) {
+        WeatherGap.Searching -> R.string.weather_searching
+        WeatherGap.NotAllowed -> R.string.weather_not_allowed
+        WeatherGap.LocationOff -> R.string.weather_location_off
+        WeatherGap.NoLocation -> R.string.weather_no_location
+        WeatherGap.Unreachable -> R.string.weather_unreachable
+    }
 
 private val Sky.label
     get() = when (this) {

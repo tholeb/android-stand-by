@@ -7,7 +7,7 @@ sealed interface SessionEvent {
     data class Power(val charging: Boolean) : SessionEvent
     data class Orientation(val landscape: Boolean) : SessionEvent
 
-    /** In use = screen on and unlocked. StandBy never interrupts a phone in use. */
+    /** In use = not locked yet, or screen on if it has no screen lock. StandBy never interrupts a phone in use. */
     data class Usage(val inUse: Boolean) : SessionEvent
     data object ClosedByUser : SessionEvent
 

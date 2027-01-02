@@ -20,3 +20,9 @@ data class HourForecast(val at: Instant, val celsius: Int, val sky: Sky, val day
 
 /** The hour under way, then the next ones. Empty once the forecast is too old to cover [now]. */
 fun List<HourForecast>.from(now: Instant): List<HourForecast> = dropWhile { it.at + Duration.ofHours(1) <= now }
+
+/** Why there may be no forecast to show. */
+enum class WeatherGap { Searching, NotAllowed, LocationOff, NoLocation, Unreachable }
+
+/** The last forecast received, if any, and the [gap] that explains a missing one. */
+data class Weather(val hours: List<HourForecast> = emptyList(), val gap: WeatherGap = WeatherGap.Searching)
