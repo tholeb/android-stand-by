@@ -53,9 +53,9 @@ class WatcherTest {
 
     private fun settle() = shadowOf(Looper.getMainLooper()).idle()
 
-    private fun plug(source: Int) {
+    private fun plug(source: Int, percent: Int = 50) {
         @Suppress("DEPRECATION")
-        app.sendStickyBroadcast(Intent(Intent.ACTION_BATTERY_CHANGED).putExtra(BatteryManager.EXTRA_PLUGGED, source))
+        app.sendStickyBroadcast(Intent(Intent.ACTION_BATTERY_CHANGED).putExtra(BatteryManager.EXTRA_PLUGGED, source).putExtra(BatteryManager.EXTRA_LEVEL, percent))
         settle()
     }
 
@@ -165,6 +165,58 @@ class WatcherTest {
         pass(Duration.ofSeconds(10))
         assertEquals(emptySet<String>(), actions().keys)
         assertNull(opened())
+    }
+
+    private fun fullOnWirelessCharger() {
+        plug(BatteryManager.BATTERY_PLUGGED_WIRELESS, percent = 100)
+        onItsSide()
+        plug(0, percent = 100)
+    }
+
+    @Test fun `opens on a wireless charger that stopped because the battery is full`() {
+        fullOnWirelessCharger()
+        pass(Duration.ofSeconds(10))
+        assertEquals(StandbyActivity::class.java.name, opened())
+        plug(0, percent = 99)
+        pass(Duration.ofMinutes(5))
+        assertEquals(Phase.Shown, app.session.value.phase)
+    }
+
+    @Test fun `a wireless charger that stops just before the phone is on its side still counts`() {
+        plug(BatteryManager.BATTERY_PLUGGED_WIRELESS, percent = 100)
+        upright()
+        plug(0, percent = 100)
+        pass(Duration.ofSeconds(3))
+        onItsSide()
+        pass(Duration.ofSeconds(20))
+        assertEquals(StandbyActivity::class.java.name, opened())
+    }
+
+    @Test fun `picking up a full phone ends it, until the charger is back`() {
+        fullOnWirelessCharger()
+        pass(Duration.ofSeconds(10))
+        opened()
+        upright()
+        assertEquals(Phase.Waiting, app.session.value.phase)
+        pass(Duration.ofSeconds(5))
+        onItsSide()
+        pass(Duration.ofSeconds(20))
+        assertNull(opened())
+        plug(BatteryManager.BATTERY_PLUGGED_WIRELESS, percent = 100)
+        onItsSide()
+        pass(Duration.ofSeconds(10))
+        assertEquals(StandbyActivity::class.java.name, opened())
+    }
+
+    @Test fun `no power means unplugged with a cable, or once the battery goes down`() {
+        plug(BatteryManager.BATTERY_PLUGGED_AC, percent = 100)
+        onItsSide()
+        plug(0, percent = 100)
+        assertFalse(app.session.value.charging)
+        fullOnWirelessCharger()
+        assertTrue(app.session.value.charging)
+        plug(0, percent = 94)
+        assertFalse(app.session.value.charging)
     }
 
     @Test fun `does not even listen to the accelerometer on battery`() {

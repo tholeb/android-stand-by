@@ -35,7 +35,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 
-data class Battery(val percent: Int, val charging: Boolean)
+data class Battery(val percent: Int, val charging: Boolean, val wireless: Boolean = false)
 
 data class AgendaEvent(val title: String, val start: ZonedDateTime, val allDay: Boolean, val argb: Int)
 
@@ -55,7 +55,8 @@ fun <T> Context.broadcasts(vararg actions: String, read: (Intent?) -> T): Flow<T
 fun Context.battery(): Flow<Battery> = broadcasts(Intent.ACTION_BATTERY_CHANGED) { intent ->
     val level = intent?.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) ?: 0
     val scale = intent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
-    Battery(level * 100 / scale, charging = (intent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0)
+    val source = intent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0
+    Battery(level * 100 / scale, charging = source != 0, wireless = source == BatteryManager.BATTERY_PLUGGED_WIRELESS)
 }
 
 fun Context.nextAlarm(): Flow<ZonedDateTime?> = broadcasts(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED) {
