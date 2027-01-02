@@ -23,12 +23,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import fr.tholeb.standby.core.DAYLIGHT
 import fr.tholeb.standby.core.NightMode
 import fr.tholeb.standby.core.Phase
 import fr.tholeb.standby.core.SessionEvent
+import fr.tholeb.standby.core.brightness
 import fr.tholeb.standby.core.canReveal
 import fr.tholeb.standby.core.isAfterMorningAlarm
-import fr.tholeb.standby.core.isLit
 import fr.tholeb.standby.core.isNight
 import fr.tholeb.standby.data.Accent
 import fr.tholeb.standby.data.Battery
@@ -129,14 +130,14 @@ class StandbyActivity : ComponentActivity() {
         val agenda by live(emptyList()) { agenda() }
         val media by live(null) { nowPlaying() }
         val night by live(settings.night == NightMode.Always, settings.night) { night(settings.night) }
-        val lit by live(false) { ambientLux().runningFold(false) { previous, lux -> isLit(lux, previous) } }
+        val suited by live(0f) { ambientLux().runningFold(0f) { previous, lux -> brightness(lux, previous) } }
         val photo by photo(settings.photos, settings.page == Page.Photos)
         val widget = remember(settings.homeWidget) { settings.homeWidget?.let(::homePage) }
         val home = widget.takeIf { isAfterMorningAlarm(app.lastAlarm(), now) }
-        LaunchedEffect(night, dimmed, lit) {
+        LaunchedEffect(night, dimmed, suited) {
             window.attributes = window.attributes.apply {
                 screenBrightness =
-                    if ((night || dimmed) && !lit) LOWEST_BRIGHTNESS else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                    if (night || dimmed || suited >= DAYLIGHT) suited else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
             }
         }
         val shown = if (settings.accent == Accent.EachStart) settings.withCustom(drawn) else settings
@@ -168,7 +169,6 @@ class StandbyActivity : ComponentActivity() {
 
     companion object {
         private const val AUTOMATIC = "automatic"
-        private const val LOWEST_BRIGHTNESS = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_OFF
 
         fun automatic(context: Context): Intent = manual(context).putExtra(AUTOMATIC, true)
 
