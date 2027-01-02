@@ -12,7 +12,7 @@ The app is in English and French.
 | ![World](docs/screenshots/clock-world.png) | ![Photos](docs/screenshots/photo.png) |
 | ![Weather](docs/screenshots/weather.png) | ![Settings](docs/screenshots/settings.png) |
 | ![Battery and music](docs/screenshots/widgets-battery-media.png) | ![Alarm and calendar](docs/screenshots/widgets-alarm-agenda.png) |
-| ![Custom color](docs/screenshots/settings-color.png) | |
+| ![Custom color](docs/screenshots/settings-color.png) | ![Every sky](docs/screenshots/weather-skies.png) |
 
 ## Usage
 
@@ -22,6 +22,7 @@ The app is in English and French.
 - **Brightness drops to the minimum** after 10 seconds, unless the room is lit: then it follows the phone's own setting.
   Touching the screen restores it for a moment, except in night mode.
 - **Swipe left or right**: widgets, weather, photos, clocks.
+- **Weather**: the background is the sky of the moment, by day or by night.
 - **Google Home**: choose a Google Home widget in the settings. Its page opens by itself after the morning alarm
   (between 4:00 and noon), whether you snooze or stop it, and stays until you swipe away, for two hours at most.
 - **Swipe up or down**: change the widget (each stack moves on its own) or the clock style.

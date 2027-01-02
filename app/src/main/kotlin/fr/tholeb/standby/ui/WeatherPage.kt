@@ -1,6 +1,7 @@
 package fr.tholeb.standby.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
@@ -41,9 +43,10 @@ private const val NEXT_HOURS = 6
 fun WeatherPage(now: ZonedDateTime, weather: Weather) {
     val format = timeFormat()
     val hours = weather.hours.from(now.toInstant())
-    BoxWithConstraints(Modifier.fillMaxSize().burnInShift(now).padding(32.dp), Alignment.Center) {
+    val current = hours.firstOrNull()
+    val sky = current?.let { Modifier.background(Brush.verticalGradient(skyColors(it.sky, it.day))) } ?: Modifier.background(Color.Black)
+    BoxWithConstraints(Modifier.fillMaxSize().then(sky).burnInShift(now).padding(32.dp), Alignment.Center) {
         val unit = maxHeight / 100
-        val current = hours.firstOrNull()
         if (current == null) {
             Label(stringResource(weather.gap.label), unit * 7, color = Dim, align = TextAlign.Center, lines = 2)
             return@BoxWithConstraints
@@ -54,13 +57,13 @@ fun WeatherPage(now: ZonedDateTime, weather: Weather) {
                 Label("${current.celsius}°", unit * 46, weight = FontWeight.Black)
                 Column {
                     Label(format.time(now), unit * 14)
-                    Label(stringResource(current.sky.label), unit * 9, color = Dim)
+                    Label(stringResource(current.sky.label), unit * 9, color = Faded)
                 }
             }
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
                 hours.drop(1).take(NEXT_HOURS).forEach { hour ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Label(format.time(hour.at.atZone(now.zone)), unit * 7, color = Dim)
+                        Label(format.time(hour.at.atZone(now.zone)), unit * 7, color = Faded)
                         SkyIcon(hour.sky, hour.day, unit * 14)
                         Label("${hour.celsius}°", unit * 9)
                     }
@@ -93,7 +96,19 @@ private val Sky.label
 private val Sun = Color(0xFFFFD60A)
 private val Moon = Color(0xFFE5E5F0)
 private val Cloud = Color(0xFFC7CCD6)
-private val Water = Color(0xFF64B5FF)
+private val Water = Color(0xFF9AD2FF)
+internal val iconColors = listOf(Sun, Moon, Cloud, Water)
+
+/** From the top of the screen to the bottom. Muted, so that white text and every icon stay readable. */
+internal fun skyColors(sky: Sky, day: Boolean): List<Color> = when (sky) {
+    Sky.Clear -> listOf(0xFF1259A8, 0xFF2A6CB0) to listOf(0xFF060A1E, 0xFF14204A)
+    Sky.PartlyCloudy -> listOf(0xFF2A5C94, 0xFF46709A) to listOf(0xFF0B1024, 0xFF222C4C)
+    Sky.Cloudy -> listOf(0xFF4A525E, 0xFF626C79) to listOf(0xFF14171D, 0xFF2B3039)
+    Sky.Fog -> listOf(0xFF5A5E62, 0xFF6B6E70) to listOf(0xFF1A1B1D, 0xFF33363A)
+    Sky.Rain -> listOf(0xFF22344A, 0xFF3F5870) to listOf(0xFF0C131D, 0xFF1C2836)
+    Sky.Storm -> listOf(0xFF1A1E33, 0xFF3A3F5E) to listOf(0xFF0A0B16, 0xFF1E2036)
+    Sky.Snow -> listOf(0xFF56708A, 0xFF3E5B7A) to listOf(0xFF1B2836, 0xFF2E4256)
+}.let { (light, dark) -> if (day) light else dark }.map(::Color)
 
 @Composable
 private fun SkyIcon(sky: Sky, day: Boolean, size: Dp) = Canvas(Modifier.size(size)) {
