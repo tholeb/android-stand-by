@@ -29,6 +29,8 @@ data class Settings(
     val homeWidget: Int? = null,
     /** What [Accent.Custom] stands for, kept while another accent is in use. */
     val customColor: Long = 0xFFB8F04A,
+    /** From -1, dimmer, to 1, brighter. */
+    val brightness: Float = 0f,
 ) {
     /**
      * The next slide of the tour: every pair of widgets, then each page that is not in [empty].
@@ -57,6 +59,7 @@ class SettingsStore(context: Context) {
         _state.value = new
         prefs.edit {
             putBoolean("autoStart", new.autoStart)
+            putFloat("brightness", new.brightness)
             listOf(new.night, new.accent, new.page, new.clock, new.left, new.right).forEach {
                 putString(it.declaringJavaClass.simpleName, it.name)
             }
@@ -71,6 +74,7 @@ class SettingsStore(context: Context) {
         return Settings(
             autoStart = prefs.getBoolean("autoStart", default.autoStart),
             night = stored(default.night),
+            brightness = prefs.getFloat("brightness", default.brightness),
             accent = stored(default.accent),
             page = stored(default.page),
             clock = stored(default.clock),

@@ -27,6 +27,7 @@ import fr.tholeb.standby.core.DAYLIGHT
 import fr.tholeb.standby.core.NightMode
 import fr.tholeb.standby.core.Phase
 import fr.tholeb.standby.core.SessionEvent
+import fr.tholeb.standby.core.adjusted
 import fr.tholeb.standby.core.brightness
 import fr.tholeb.standby.core.canReveal
 import fr.tholeb.standby.core.isAfterMorningAlarm
@@ -134,10 +135,10 @@ class StandbyActivity : ComponentActivity() {
         val photo by photo(settings.photos, settings.page == Page.Photos)
         val widget = remember(settings.homeWidget) { settings.homeWidget?.let(::homePage) }
         val home = widget.takeIf { isAfterMorningAlarm(app.lastAlarm(), now) }
-        LaunchedEffect(night, dimmed, suited) {
+        LaunchedEffect(night, dimmed, suited, settings.brightness) {
             window.attributes = window.attributes.apply {
                 screenBrightness =
-                    if (night || dimmed || suited >= DAYLIGHT) suited else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                    if (night || dimmed || suited >= DAYLIGHT) adjusted(suited, settings.brightness) else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
             }
         }
         val shown = if (settings.accent == Accent.EachStart) settings.withCustom(drawn) else settings

@@ -14,6 +14,8 @@
     <string name="night_auto">Auto</string>
     <string name="night_always">Toujours</string>
     <string name="night_never">Jamais</string>
+    <string name="brightness">Luminosité</string>
+    <string name="brightness_hint">Suit la lumière de la pièce. Règle-la pour en avoir plus ou moins</string>
     <string name="accent">Couleur</string>
     <string name="accent_orange">Orange</string>
     <string name="accent_rose">Rose</string>

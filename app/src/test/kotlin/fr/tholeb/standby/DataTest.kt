@@ -36,6 +36,7 @@ class DataTest {
             listOf("content://a", "content://b"),
             homeWidget = 42,
             customColor = 0xFF123456,
+            brightness = -.5f,
         )
         SettingsStore(context).update { custom }
         assertEquals(custom, SettingsStore(context).state.value)

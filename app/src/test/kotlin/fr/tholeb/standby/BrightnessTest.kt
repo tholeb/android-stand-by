@@ -68,6 +68,17 @@ class BrightnessTest {
         assertEquals(.55f, activity.brightness, .01f)
     }
 
+    @Test fun `the slider makes it dimmer or brighter`() {
+        val activity = open()
+        light(200f)
+        app.settings.update { it.copy(brightness = 1f) }
+        pass(1)
+        assertEquals(1f, activity.brightness)
+        app.settings.update { it.copy(brightness = -1f) }
+        pass(1)
+        assertEquals(.15f, activity.brightness, .01f)
+    }
+
     @Test fun `stays readable in daylight even when always in night mode`() {
         app.settings.update { it.copy(night = NightMode.Always) }
         val activity = open()
