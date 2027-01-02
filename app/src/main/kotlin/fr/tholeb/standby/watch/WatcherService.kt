@@ -21,7 +21,9 @@ import fr.tholeb.standby.StandbyActivity
 import fr.tholeb.standby.app
 import fr.tholeb.standby.core.Phase
 import fr.tholeb.standby.core.SessionEvent
+import fr.tholeb.standby.core.Supply
 import fr.tholeb.standby.core.isLandscape
+import fr.tholeb.standby.core.supply
 import fr.tholeb.standby.data.battery
 import fr.tholeb.standby.data.broadcasts
 import kotlin.time.Duration.Companion.minutes
@@ -33,11 +35,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Feeds the sensors into the session and opens StandBy when the session says so. */
 class WatcherService : Service() {
@@ -54,7 +59,7 @@ class WatcherService : Service() {
     override fun onCreate() {
         super.onCreate()
         ServiceCompat.startForeground(this, WATCHER_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-        battery().map { it.charging }.distinctUntilChanged().onEach(::onCharging).launchIn(scope)
+        onCharger().onEach(::onCharging).launchIn(scope)
         phoneInUse().onEach { app.dispatch(SessionEvent.Usage(it)) }.launchIn(scope)
         scope.launch { app.session.map { it.phase }.distinctUntilChanged().collectLatest(::enter) }
     }
@@ -89,6 +94,21 @@ class WatcherService : Service() {
 
     /** Timers stop while the CPU sleeps. Each call restarts the limit, which outlasts [SNOOZE]. */
     private fun stayAwake() = wakeLock.acquire((SNOOZE + 1.minutes).inWholeMilliseconds)
+
+    /** A full phone gets no more power from a wireless charger: it only left it once stood up for a while. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun onCharger(): Flow<Boolean> = battery()
+        .runningFold(Supply.None) { previous, now -> supply(now.charging, now.wireless, now.percent, previous) }
+        .distinctUntilChanged()
+        .transformLatest { supply ->
+            if (supply != Supply.Resting) return@transformLatest emit(supply != Supply.None)
+            app.session.first { session -> !session.landscape && !turnsBack() }
+            emit(false)
+        }
+        .distinctUntilChanged()
+
+    /** Someone may still be setting the phone down. */
+    private suspend fun turnsBack() = withTimeoutOrNull(5.seconds) { app.session.first { it.landscape } } != null
 
     /** The accelerometer only runs on the charger, so an unplugged phone pays nothing. */
     private fun onCharging(charging: Boolean) {
