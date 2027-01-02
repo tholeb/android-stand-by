@@ -2,6 +2,8 @@ package fr.tholeb.standby
 
 import androidx.compose.runtime.Composable
 import com.github.takahirom.roborazzi.captureRoboImage
+import fr.tholeb.standby.core.Weather
+import fr.tholeb.standby.core.WeatherGap
 import fr.tholeb.standby.data.Accent
 import fr.tholeb.standby.data.ClockStyle
 import fr.tholeb.standby.data.LeftWidget
@@ -45,6 +47,9 @@ class ScreenshotTest {
         standby("widgets-battery-media", sampleUi(Settings(left = LeftWidget.Battery, right = RightWidget.Media)))
 
     @Test fun weather() = standby("weather", sampleUi(Settings(page = Page.Weather)))
+
+    @Test fun weatherMissing() =
+        standby("weather-missing", sampleUi(Settings(page = Page.Weather)).copy(weather = Weather(gap = WeatherGap.LocationOff)))
 
     @Test fun photo() = standby("photo", sampleUi(Settings(page = Page.Photos)))
     @Test fun night() = standby("night", sampleUi().copy(night = true))
