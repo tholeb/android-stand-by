@@ -27,6 +27,23 @@ class WeatherTest {
         assertEquals(listOf(1, 2), forecast.from(noon.plusSeconds(3600)).map { it.celsius })
     }
 
+    private fun hours(vararg skies: Sky) = skies.mapIndexed { i, sky -> HourForecast(noon.plusSeconds(i * 3600L), i, sky, day = true) }
+
+    @Test fun `rain, snow and storms are announced from the hour they start`() {
+        for (wet in listOf(Sky.Rain, Sky.Snow, Sky.Storm)) {
+            assertEquals(2, hours(Sky.Clear, Sky.Fog, wet, Sky.Rain).wetAhead(noon)?.celsius)
+        }
+        assertEquals(null, hours(Sky.Clear, Sky.Cloudy, Sky.PartlyCloudy, Sky.Fog).wetAhead(noon))
+    }
+
+    @Test fun `nothing to announce while it already rains, nor for more than 12 hours ahead`() {
+        assertEquals(null, hours(Sky.Rain, Sky.Clear, Sky.Rain).wetAhead(noon))
+        val dry = Array(12) { Sky.Clear }
+        assertEquals(12, hours(*dry, Sky.Rain).wetAhead(noon)?.celsius)
+        assertEquals(null, hours(*dry, Sky.Clear, Sky.Rain).wetAhead(noon))
+        assertEquals(null, emptyList<HourForecast>().wetAhead(noon))
+    }
+
     @Test fun `an outdated forecast shows nothing rather than something wrong`() {
         assertEquals(emptyList<HourForecast>(), forecast.from(noon.plusSeconds(3 * 3600)))
     }

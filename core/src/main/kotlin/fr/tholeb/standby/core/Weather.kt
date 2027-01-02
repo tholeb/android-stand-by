@@ -21,6 +21,15 @@ data class HourForecast(val at: Instant, val celsius: Int, val sky: Sky, val day
 /** The hour under way, then the next ones. Empty once the forecast is too old to cover [now]. */
 fun List<HourForecast>.from(now: Instant): List<HourForecast> = dropWhile { it.at + Duration.ofHours(1) <= now }
 
+private val WET = setOf(Sky.Rain, Sky.Snow, Sky.Storm)
+private const val HOURS_AHEAD = 12
+
+/** The hour when it starts to rain or snow, unless it already does. */
+fun List<HourForecast>.wetAhead(now: Instant): HourForecast? {
+    val hours = from(now)
+    return if (hours.firstOrNull()?.sky in WET) null else hours.take(HOURS_AHEAD + 1).find { it.sky in WET }
+}
+
 /** Why there may be no forecast to show. */
 enum class WeatherGap { Searching, NotAllowed, LocationOff, NoLocation, Unreachable }
 

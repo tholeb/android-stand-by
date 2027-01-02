@@ -35,6 +35,7 @@ import fr.tholeb.standby.core.Sky
 import fr.tholeb.standby.core.Weather
 import fr.tholeb.standby.core.WeatherGap
 import fr.tholeb.standby.core.from
+import fr.tholeb.standby.core.wetAhead
 import java.time.ZonedDateTime
 
 private const val NEXT_HOURS = 6
@@ -70,6 +71,16 @@ fun WeatherPage(now: ZonedDateTime, weather: Weather) {
                 }
             }
         }
+    }
+}
+
+/** "Rain at 15:00", when it is about to. */
+@Composable
+fun WetAhead(now: ZonedDateTime, weather: Weather, modifier: Modifier = Modifier) {
+    val wet = weather.hours.wetAhead(now.toInstant()) ?: return
+    Row(modifier, Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+        SkyIcon(wet.sky, wet.day, 32.dp)
+        Label(stringResource(R.string.weather_ahead, stringResource(wet.sky.label), timeFormat().time(wet.at.atZone(now.zone))), 20.dp, color = Faded)
     }
 }
 
@@ -111,7 +122,7 @@ internal fun skyColors(sky: Sky, day: Boolean): List<Color> = when (sky) {
 }.let { (light, dark) -> if (day) light else dark }.map(::Color)
 
 @Composable
-private fun SkyIcon(sky: Sky, day: Boolean, size: Dp) = Canvas(Modifier.size(size)) {
+internal fun SkyIcon(sky: Sky, day: Boolean, size: Dp) = Canvas(Modifier.size(size)) {
     when (sky) {
         Sky.Clear -> drawSunOrMoon(day)
         Sky.PartlyCloudy -> {

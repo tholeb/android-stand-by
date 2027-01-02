@@ -79,6 +79,7 @@
     <string name="weather_location_off">Active la localisation du téléphone pour voir la météo</string>
     <string name="weather_no_location">Le téléphone ne trouve pas sa position. Nouvel essai bientôt</string>
     <string name="weather_unreachable">Le service météo ne répond pas. Nouvel essai bientôt</string>
+    <string name="weather_ahead">%1$s à %2$s</string>
     <string name="sky_clear">Dégagé</string>
     <string name="sky_partly_cloudy">Éclaircies</string>
     <string name="sky_cloudy">Nuageux</string>
